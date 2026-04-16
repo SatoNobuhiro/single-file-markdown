@@ -2502,8 +2502,16 @@
                             <input type="file" id="upload-stamp-input" accept="image/*" style="display: none;">
                         </div>
                     </div>
+                    <!-- Text Box (transparent rect with black text) -->
+                    <button class="icon-btn" id="textbox-tool-btn" title="テキストボックス (0)">
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="2" y="4" width="20" height="16" rx="1" stroke-dasharray="2,2" fill="none"/>
+                            <line x1="8" y1="8" x2="16" y2="8" stroke-width="2"/>
+                            <line x1="12" y1="8" x2="12" y2="18" stroke-width="2"/>
+                        </svg>
+                    </button>
                     <!-- Marquee (Rectangle Select) Tool -->
-                    <button class="icon-btn" data-tool="marquee" id="cursor-tool-btn" title="矩形選択 (0)">
+                    <button class="icon-btn" data-tool="marquee" id="cursor-tool-btn" title="矩形選択">
                         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
                             <rect x="1.5" y="1.5" width="19" height="14.8" stroke-dasharray="2 2" fill="none"/>
                             <path d="M15.4 11.2L24.3 16.7L20.5 18.0L23.3 22.3L21.9 23.3L19.1 19.0L16.3 22.0Z" fill="currentColor" stroke="none"/>
@@ -2541,6 +2549,32 @@
                         <button class="zoom-btn" id="stroke-width-down">-</button>
                         <input type="text" class="zoom-input" id="stroke-width-input" value="3">
                         <button class="zoom-btn" id="stroke-width-up">+</button>
+                    </div>
+                    <div style="width: 5px;"></div>
+                    <!-- Stroke dash (line style) selector: main button + caret dropdown -->
+                    <div class="color-btn-group">
+                        <div class="color-btn" id="stroke-dash-btn" title="線の種類">
+                            <svg class="svg-icon" id="stroke-dash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:20px;height:20px;">
+                                <line x1="3" y1="12" x2="21" y2="12"/>
+                            </svg>
+                        </div>
+                        <div class="color-caret" id="stroke-dash-caret" title="線の種類">
+                            <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>
+                        </div>
+                        <div class="arrow-mode-popup" id="stroke-dash-popup">
+                            <div class="arrow-mode-option" data-dash="solid">
+                                <svg width="28" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                                実線
+                            </div>
+                            <div class="arrow-mode-option" data-dash="dashed">
+                                <svg width="28" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4,3"><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                                破線
+                            </div>
+                            <div class="arrow-mode-option" data-dash="dotted">
+                                <svg width="28" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1,4"><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                                点線
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -2867,9 +2901,14 @@
                 <button class="secondary-btn" id="change-image-file-btn" style="flex: 1; padding: 6px 10px;">ファイル</button>
                 <input type="file" id="change-image-file-input" accept="image/*" style="display: none;">
                 <button class="secondary-btn" id="change-image-paste-btn" style="flex: 1; padding: 6px 10px;">貼り付け</button>
+                <button class="secondary-btn" id="change-image-create-btn" style="flex: 1; padding: 6px 10px;">新規作成</button>
             </div>
             <div id="change-image-preview-area" style="display: none; margin-bottom: 10px;">
                 <img id="change-image-preview" style="max-width: 100%; max-height: 200px; border: 1px solid var(--border-color); border-radius: 4px; display: block; margin: 0 auto;">
+                <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.82rem; cursor: pointer;">
+                    <input type="checkbox" id="change-image-rescale-chk" checked>
+                    <span>図形を新しい画像サイズに合わせて調整</span>
+                </label>
                 <div style="display: flex; gap: 8px; margin-top: 10px;">
                     <button class="secondary-btn" id="change-image-back-btn" style="flex: 1; padding: 6px 10px;">戻る</button>
                     <button class="primary-btn" id="change-image-confirm-btn" style="flex: 1; padding: 6px 10px;">確定</button>
@@ -2918,6 +2957,10 @@
                     </div>
                 </div>
             </details>
+            <label id="create-image-rescale-row" style="display: none; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 0.82rem; cursor: pointer;">
+                <input type="checkbox" id="create-image-rescale-chk" checked>
+                <span>図形を新しい画像サイズに合わせて調整</span>
+            </label>
             <div style="display: flex; gap: 8px; justify-content: flex-end;">
                 <button class="secondary-btn" id="create-image-cancel-btn" style="padding: 6px 14px;">キャンセル</button>
                 <button class="primary-btn" id="create-image-confirm-btn" style="padding: 6px 14px;">作成</button>
@@ -3106,8 +3149,8 @@
             shapes: [],
             history: [], // Stack of shapes arrays (undo)
             redoHistory: [], // Stack of shapes arrays (redo)
-            selectedShapeIndex: -1,
-            selectedShapeIndices: [],
+            selectedIds: [], // canonical ID-based selection
+            activeGroupPath: [], // ancestor group ids for Isolation Mode (outermost first)
 
             isDragging: false,
             isMarqueeSelecting: false,
@@ -3130,6 +3173,7 @@
                 textTransparent: false,
                 textOpacity: 1,
                 lineWidth: 3,
+                strokeDash: 'solid', // 'solid' | 'dashed' | 'dotted'
                 fontSize: 16,
                 textAlign: 'center',
                 verticalAlign: 'middle',
@@ -3182,6 +3226,375 @@
         state.stamps.forEach(src => getStampImage(src));
 
         const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+
+        // --- Group Tree Utilities ---
+        // Group node shape: { type: 'group', id: string, children: Node[] }
+        // Regular shapes also have an `id` field. Groups are the only nodes with `children`.
+        function isGroup(node) {
+            return node && node.type === 'group' && Array.isArray(node.children);
+        }
+
+        // Visit every leaf (non-group) shape recursively. Callback: (shape, parentArray, index)
+        function walkLeafShapes(nodes, callback) {
+            if (!nodes) return;
+            for (let i = 0; i < nodes.length; i++) {
+                const node = nodes[i];
+                if (isGroup(node)) {
+                    walkLeafShapes(node.children, callback);
+                } else {
+                    callback(node, nodes, i);
+                }
+            }
+        }
+
+        // Visit every node (groups + leaves) recursively. Callback: (node, parentArray, index, depth)
+        function walkAllNodes(nodes, callback, depth) {
+            if (!nodes) return;
+            depth = depth || 0;
+            for (let i = 0; i < nodes.length; i++) {
+                const node = nodes[i];
+                callback(node, nodes, i, depth);
+                if (isGroup(node)) {
+                    walkAllNodes(node.children, callback, depth + 1);
+                }
+            }
+        }
+
+        // Flatten tree to a list of leaf shapes (order-preserving, deepest-first within a group).
+        function flattenLeafShapes(nodes) {
+            const out = [];
+            walkLeafShapes(nodes, (s) => out.push(s));
+            return out;
+        }
+
+        // Find any node (group or leaf) by id. Returns the node or null.
+        function findNodeById(nodes, id) {
+            if (!nodes) return null;
+            for (const node of nodes) {
+                if (node.id === id) return node;
+                if (isGroup(node)) {
+                    const found = findNodeById(node.children, id);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // Find the parent array and index of a node by id. Returns { parent, index } or null.
+        function findNodeLocation(nodes, id, _parent) {
+            if (!nodes) return null;
+            const parent = _parent || nodes;
+            for (let i = 0; i < nodes.length; i++) {
+                const node = nodes[i];
+                if (node.id === id) return { parent: nodes, index: i };
+                if (isGroup(node)) {
+                    const found = findNodeLocation(node.children, id, node.children);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // Return the ancestor group chain of a node id (outermost first). Empty array if at root.
+        function getAncestorGroups(nodes, id, chain) {
+            chain = chain || [];
+            if (!nodes) return null;
+            for (const node of nodes) {
+                if (node.id === id) return chain;
+                if (isGroup(node)) {
+                    const found = getAncestorGroups(node.children, id, chain.concat([node]));
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // Given a selection id, return the top-level group id if inside one, else the id itself.
+        // Used to implement "click on a grouped shape selects the whole group".
+        function getTopLevelSelectionId(nodes, id) {
+            const chain = getAncestorGroups(nodes, id);
+            if (chain && chain.length > 0) return chain[0].id;
+            return id;
+        }
+
+        // Deep clone a shapes tree with fresh ids for every node (used by copy/paste of groups).
+        function cloneTreeWithNewIds(nodes) {
+            if (!nodes) return nodes;
+            return nodes.map(node => {
+                const copy = JSON.parse(JSON.stringify(node));
+                copy.id = generateId();
+                if (isGroup(copy)) {
+                    copy.children = cloneTreeWithNewIds(node.children);
+                }
+                return copy;
+            });
+        }
+
+        // --- Selection Helpers ---
+        // state.selectedIds is the single source of truth for selection: an array of
+        // root-level node ids (leaf shapes or groups). Primary selection (e.g. for
+        // single-shape resize/text edit) is the last element.
+        function setSelectedIds(ids) {
+            state.selectedIds = Array.isArray(ids) ? ids.filter(Boolean) : [];
+        }
+        function addSelectedId(id) {
+            if (id && !state.selectedIds.includes(id)) state.selectedIds.push(id);
+        }
+        function removeSelectedId(id) {
+            state.selectedIds = state.selectedIds.filter(x => x !== id);
+        }
+        function isIdSelected(id) {
+            return state.selectedIds.includes(id);
+        }
+        function hasSelection() {
+            return state.selectedIds.length > 0;
+        }
+        function getPrimarySelectedId() {
+            return state.selectedIds.length > 0 ? state.selectedIds[state.selectedIds.length - 1] : null;
+        }
+        function getPrimarySelectedNode() {
+            const id = getPrimarySelectedId();
+            return id ? findNodeById(state.shapes, id) : null;
+        }
+        // Selected nodes (groups or leaves) within the active container, in selection order.
+        function getSelectedNodes() {
+            const container = getActiveContainer();
+            return state.selectedIds.map(id => container.find(n => n.id === id)).filter(Boolean);
+        }
+        // Selected indices within the active container (root or active group), in selection order.
+        function getSelectedIndices() {
+            const container = getActiveContainer();
+            return state.selectedIds.map(id => container.findIndex(n => n.id === id)).filter(i => i >= 0);
+        }
+        // Expand selection to all leaf shapes (groups become their descendants).
+        function getSelectedLeafShapes() {
+            const out = [];
+            getSelectedNodes().forEach(node => {
+                if (isGroup(node)) {
+                    walkLeafShapes(node.children, (s) => out.push(s));
+                } else {
+                    out.push(node);
+                }
+            });
+            return out;
+        }
+        // Convenience: select all root-level nodes.
+        function selectAllRoot() {
+            setSelectedIds(state.shapes.map(n => n.id));
+        }
+        // Convenience: select a single id, replacing the selection.
+        function selectOnly(id) {
+            setSelectedIds(id ? [id] : []);
+        }
+
+        // --- Isolation Mode (entering/exiting groups for individual editing) ---
+        // When activeGroupPath is non-empty, selection/hit-testing operate on the
+        // children of the innermost active group instead of the root array.
+        function getActiveGroup() {
+            if (state.activeGroupPath.length === 0) return null;
+            return findNodeById(state.shapes, state.activeGroupPath[state.activeGroupPath.length - 1]);
+        }
+        function getActiveContainer() {
+            const g = getActiveGroup();
+            return g ? g.children : state.shapes;
+        }
+        function enterGroup(groupId) {
+            const g = findNodeById(state.shapes, groupId);
+            if (!isGroup(g)) return;
+            state.activeGroupPath.push(groupId);
+            setSelectedIds([]);
+        }
+        function exitGroupOneLevel() {
+            if (state.activeGroupPath.length === 0) return false;
+            state.activeGroupPath.pop();
+            setSelectedIds([]);
+            return true;
+        }
+        function exitAllGroups() {
+            state.activeGroupPath = [];
+            setSelectedIds([]);
+        }
+        // Convert a world-coord point into the active group's local frame by applying the
+        // inverse of each ancestor group's rotation (outermost first, around its bbox center).
+        function worldPointToActiveLocal(x, y) {
+            let lx = x, ly = y;
+            for (const gid of state.activeGroupPath) {
+                const g = findNodeById(state.shapes, gid);
+                if (!g || !g.rotation) continue;
+                const p = getGroupPivot(g);
+                const r = getRotatedPoint(lx, ly, p.x, p.y, -g.rotation);
+                lx = r.x; ly = r.y;
+            }
+            return { x: lx, y: ly };
+        }
+        // Sum of ancestor rotations (good enough for rotating vectors; centers cancel).
+        function getActiveAncestorRotation() {
+            let sum = 0;
+            for (const gid of state.activeGroupPath) {
+                const g = findNodeById(state.shapes, gid);
+                if (g && g.rotation) sum += g.rotation;
+            }
+            return sum;
+        }
+        // Convert a local-frame point to world coords (inverse of worldPointToActiveLocal).
+        function activeLocalPointToWorld(x, y) {
+            let wx = x, wy = y;
+            for (let i = state.activeGroupPath.length - 1; i >= 0; i--) {
+                const g = findNodeById(state.shapes, state.activeGroupPath[i]);
+                if (!g || !g.rotation) continue;
+                const p = getGroupPivot(g);
+                const r = getRotatedPoint(wx, wy, p.x, p.y, g.rotation);
+                wx = r.x; wy = r.y;
+            }
+            return { x: wx, y: wy };
+        }
+
+        // Move the last-pushed root shape into the active group's children (no-op at root).
+        function transferLastShapeToActiveGroup() {
+            const g = getActiveGroup();
+            if (!g || state.shapes.length === 0) return null;
+            const last = state.shapes.pop();
+            g.children.push(last);
+            return last;
+        }
+        // True if the node (or any descendant) is inside the currently active group.
+        function isInsideActiveGroup(node) {
+            const g = getActiveGroup();
+            if (!g) return true;
+            if (node === g) return true;
+            let found = false;
+            walkAllNodes(g.children, (n) => { if (n === node) found = true; });
+            return found;
+        }
+
+        // Collapse degenerate groups anywhere in the tree:
+        // - 0 children: remove the group.
+        // - 1 child: unwrap the child into the parent array (baking the group's rotation
+        //   into the child so the visual pose is preserved).
+        function cleanupDegenerateGroups(nodes) {
+            for (let i = nodes.length - 1; i >= 0; i--) {
+                const node = nodes[i];
+                if (!isGroup(node)) continue;
+                cleanupDegenerateGroups(node.children);
+                if (node.children.length === 0) {
+                    nodes.splice(i, 1);
+                } else if (node.children.length === 1) {
+                    const child = node.children[0];
+                    if (node.rotation) {
+                        const p = getGroupPivot(node);
+                        bakeRotationIntoNode(child, node.rotation, p.x, p.y);
+                    }
+                    nodes.splice(i, 1, child);
+                }
+            }
+        }
+
+        // Get the rotation pivot of a group. Prefer the stored pivot (stable across
+        // child edits); fall back to current bbox center for groups that don't have one yet.
+        function getGroupPivot(group) {
+            if (group.pivot && typeof group.pivot.x === 'number') return { x: group.pivot.x, y: group.pivot.y };
+            const b = getGroupBounds(group);
+            if (!b) return { x: 0, y: 0 };
+            return { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
+        }
+
+        // Bake a rotation angle (around external center) into a node tree so the node
+        // keeps the same visual appearance without relying on an ancestor's rotation.
+        // - Leaves with bbox + rotation (rect, circle, rounded-rect, balloon, stamp, text):
+        //     shift bbox center around (cx, cy) by angle, add angle to shape.rotation.
+        // - Leaves defined by absolute points (line, arrow, freehand):
+        //     rotate the endpoints / points around (cx, cy) and recompute bbox.
+        // - Nested groups: recurse into children with the same (angle, cx, cy).
+        function bakeRotationIntoNode(node, angle, cx, cy) {
+            if (!node || !angle) return;
+            if (isGroup(node)) {
+                if (node.pivot) {
+                    const np = getRotatedPoint(node.pivot.x, node.pivot.y, cx, cy, angle);
+                    node.pivot = np;
+                }
+                node.children.forEach(c => bakeRotationIntoNode(c, angle, cx, cy));
+                return;
+            }
+            const rotateBboxCenter = () => {
+                const ocx = (node.x + node.x2) / 2;
+                const ocy = (node.y + node.y2) / 2;
+                const w = node.x2 - node.x;
+                const h = node.y2 - node.y;
+                const nc = getRotatedPoint(ocx, ocy, cx, cy, angle);
+                node.x = nc.x - w / 2;
+                node.y = nc.y - h / 2;
+                node.x2 = nc.x + w / 2;
+                node.y2 = nc.y + h / 2;
+                node.rotation = (node.rotation || 0) + angle;
+            };
+            if (node.type === 'line' || node.type === 'arrow') {
+                const p1 = getRotatedPoint(node.x, node.y, cx, cy, angle);
+                const p2 = getRotatedPoint(node.x2, node.y2, cx, cy, angle);
+                node.x = p1.x; node.y = p1.y;
+                node.x2 = p2.x; node.y2 = p2.y;
+            } else if (node.type === 'freehand') {
+                if (Array.isArray(node.points)) {
+                    node.points = node.points.map(p => getRotatedPoint(p.x, p.y, cx, cy, angle));
+                    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                    node.points.forEach(p => {
+                        if (p.x < minX) minX = p.x;
+                        if (p.y < minY) minY = p.y;
+                        if (p.x > maxX) maxX = p.x;
+                        if (p.y > maxY) maxY = p.y;
+                    });
+                    node.x = minX; node.y = minY;
+                    node.x2 = maxX; node.y2 = maxY;
+                }
+            } else {
+                rotateBboxCenter();
+            }
+        }
+
+        // Compute the bounding box of a group by unioning its descendant leaf shapes.
+        function getGroupBounds(group) {
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            const acc = (x, y) => {
+                if (x < minX) minX = x;
+                if (y < minY) minY = y;
+                if (x > maxX) maxX = x;
+                if (y > maxY) maxY = y;
+            };
+            walkLeafShapes(group.children || [], (s) => {
+                // freehand uses absolute points, rotation applies around bbox center
+                if (s.type === 'freehand' && Array.isArray(s.points) && s.points.length > 0) {
+                    if (s.rotation) {
+                        const cx = (s.x + s.x2) / 2;
+                        const cy = (s.y + s.y2) / 2;
+                        s.points.forEach(p => {
+                            const r = getRotatedPoint(p.x, p.y, cx, cy, s.rotation);
+                            acc(r.x, r.y);
+                        });
+                    } else {
+                        s.points.forEach(p => acc(p.x, p.y));
+                    }
+                    return;
+                }
+                const x1 = Math.min(s.x, s.x2);
+                const y1 = Math.min(s.y, s.y2);
+                const x2m = Math.max(s.x, s.x2);
+                const y2m = Math.max(s.y, s.y2);
+                if (s.rotation) {
+                    // Rotate the four bbox corners around the center by shape.rotation
+                    const cx = (x1 + x2m) / 2;
+                    const cy = (y1 + y2m) / 2;
+                    [[x1, y1], [x2m, y1], [x2m, y2m], [x1, y2m]].forEach(([px, py]) => {
+                        const r = getRotatedPoint(px, py, cx, cy, s.rotation);
+                        acc(r.x, r.y);
+                    });
+                } else {
+                    acc(x1, y1);
+                    acc(x2m, y2m);
+                }
+            });
+            if (minX === Infinity) return null;
+            return { minX, minY, maxX, maxY };
+        }
+
 
         // --- Connection Logic Helpers ---
         function getShapeAnchors(shape) {
@@ -3365,12 +3778,21 @@
             scheduleAutoSave();
         }
 
+        // After state.shapes changes, ensure activeGroupPath still points to existing groups.
+        function validateActiveGroupPath() {
+            while (state.activeGroupPath.length > 0) {
+                const g = findNodeById(state.shapes, state.activeGroupPath[state.activeGroupPath.length - 1]);
+                if (isGroup(g)) break;
+                state.activeGroupPath.pop();
+            }
+        }
+
         function popHistory() {
             if (state.history.length > 0) {
                 state.redoHistory.push(cloneShapes(state.shapes));
                 state.shapes = state.history.pop();
-                state.selectedShapeIndex = -1;
-                state.selectedShapeIndices = [];
+                setSelectedIds([]);
+                validateActiveGroupPath();
                 syncUIToSelection();
                 redrawCanvas();
             }
@@ -3380,8 +3802,8 @@
             if (state.redoHistory.length > 0) {
                 state.history.push(cloneShapes(state.shapes));
                 state.shapes = state.redoHistory.pop();
-                state.selectedShapeIndex = -1;
-                state.selectedShapeIndices = [];
+                setSelectedIds([]);
+                validateActiveGroupPath();
                 syncUIToSelection();
                 redrawCanvas();
             }
@@ -3462,14 +3884,10 @@
                     state.settings[type + 'Opacity'] = val;
                     updatePreviewIcon(type, state.settings[type + 'Color'], state.settings[type + 'Transparent'], val);
                     saveSettings();
-                    const indices = state.selectedShapeIndices && state.selectedShapeIndices.length > 0
-                        ? state.selectedShapeIndices
-                        : (state.selectedShapeIndex !== -1 ? [state.selectedShapeIndex] : []);
-                    if (indices.length > 0) {
+                    const nodes = getSelectedNodes();
+                    if (nodes.length > 0) {
                         pushHistory();
-                        indices.forEach(idx => {
-                            if (state.shapes[idx]) state.shapes[idx][type + 'Opacity'] = val;
-                        });
+                        nodes.forEach(n => { n[type + 'Opacity'] = val; });
                         redrawCanvas();
                     }
                 }
@@ -3532,8 +3950,8 @@
             targetBtn.addEventListener('click', (e) => {
                 if (e.target.type === 'color') return;
 
-                if (state.selectedShapeIndex !== -1) {
-                    const s = state.shapes[state.selectedShapeIndex];
+                const s = getPrimarySelectedNode();
+                if (s) {
                     const color = state.settings[type + 'Color'];
                     const isTrans = state.settings[type + 'Transparent'];
                     const opacity = state.settings[type + 'Opacity'];
@@ -3606,13 +4024,11 @@
                 state.settings.arrowMode = newMode;
                 saveSettings();
                 // Apply to selected arrow shapes
-                if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
+                const nodes = getSelectedNodes();
+                if (nodes.length > 0) {
                     pushHistory();
-                    state.selectedShapeIndices.forEach(idx => {
-                        const s = state.shapes[idx];
-                        if (s && s.type === 'arrow') {
-                            s.arrowMode = newMode;
-                        }
+                    nodes.forEach(s => {
+                        if (s.type === 'arrow') s.arrowMode = newMode;
                     });
                     redrawCanvas();
                 }
@@ -3629,19 +4045,13 @@
             updatePreviewIcon('stroke', color, trans, state.settings.strokeOpacity);
             saveSettings();
 
-            if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
+            const nodes = getSelectedNodes();
+            if (nodes.length > 0) {
                 pushHistory();
-                state.selectedShapeIndices.forEach(ind => {
-                    if (state.shapes[ind]) {
-                        state.shapes[ind].strokeColor = state.settings.strokeColor;
-                        state.shapes[ind].strokeTransparent = trans;
-                    }
+                nodes.forEach(s => {
+                    s.strokeColor = state.settings.strokeColor;
+                    s.strokeTransparent = trans;
                 });
-                redrawCanvas();
-            } else if (state.selectedShapeIndex !== -1) {
-                pushHistory();
-                state.shapes[state.selectedShapeIndex].strokeColor = state.settings.strokeColor;
-                state.shapes[state.selectedShapeIndex].strokeTransparent = trans;
                 redrawCanvas();
             }
         });
@@ -3652,19 +4062,13 @@
             updatePreviewIcon('fill', color, trans, state.settings.fillOpacity);
             saveSettings();
 
-            if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
+            const nodes = getSelectedNodes();
+            if (nodes.length > 0) {
                 pushHistory();
-                state.selectedShapeIndices.forEach(ind => {
-                    if (state.shapes[ind]) {
-                        state.shapes[ind].fillColor = state.settings.fillColor;
-                        state.shapes[ind].fillTransparent = trans;
-                    }
+                nodes.forEach(s => {
+                    s.fillColor = state.settings.fillColor;
+                    s.fillTransparent = trans;
                 });
-                redrawCanvas();
-            } else if (state.selectedShapeIndex !== -1) {
-                pushHistory();
-                state.shapes[state.selectedShapeIndex].fillColor = state.settings.fillColor;
-                state.shapes[state.selectedShapeIndex].fillTransparent = trans;
                 redrawCanvas();
             }
         });
@@ -3675,19 +4079,13 @@
             updatePreviewIcon('text', color, trans, state.settings.textOpacity);
             saveSettings();
 
-            if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
+            const nodes = getSelectedNodes();
+            if (nodes.length > 0) {
                 pushHistory();
-                state.selectedShapeIndices.forEach(ind => {
-                    if (state.shapes[ind]) {
-                        state.shapes[ind].textColor = state.settings.textColor;
-                        state.shapes[ind].textTransparent = trans;
-                    }
+                nodes.forEach(s => {
+                    s.textColor = state.settings.textColor;
+                    s.textTransparent = trans;
                 });
-                redrawCanvas();
-            } else if (state.selectedShapeIndex !== -1) {
-                pushHistory();
-                state.shapes[state.selectedShapeIndex].textColor = state.settings.textColor;
-                state.shapes[state.selectedShapeIndex].textTransparent = trans;
                 redrawCanvas();
             }
         });
@@ -3854,8 +4252,8 @@
         }
 
         function syncUIToSelection() {
-            if (state.selectedShapeIndex !== -1 && state.shapes[state.selectedShapeIndex]) {
-                const s = state.shapes[state.selectedShapeIndex];
+            const s = getPrimarySelectedNode();
+            if (s) {
                 lineWidthInput.value = s.lineWidth || state.settings.lineWidth;
                 fontSizeInput.value = s.fontSize || state.settings.fontSize;
                 updatePreviewIcon('stroke', s.strokeColor || state.settings.strokeColor,
@@ -3868,11 +4266,12 @@
                     s.textTransparent != null ? s.textTransparent : state.settings.textTransparent,
                     s.textOpacity);
                 // サイズ表示
-                if (state.selectedShapeIndices && state.selectedShapeIndices.length > 1) {
+                const selNodes = getSelectedNodes();
+                if (selNodes.length > 1) {
                     var allW = null, allH = null, wSame = true, hSame = true;
-                    state.selectedShapeIndices.forEach(function(i) {
-                        if (!state.shapes[i]) return;
-                        var b = getShapeBounds(state.shapes[i]);
+                    selNodes.forEach(function(node) {
+                        var b = getShapeBounds(node);
+                        if (!b) return;
                         var rw = Math.round(b.width), rh = Math.round(b.height);
                         if (allW === null) { allW = rw; allH = rh; }
                         else { if (rw !== allW) wSame = false; if (rh !== allH) hSame = false; }
@@ -3887,6 +4286,9 @@
                 if (s.type === 'arrow') {
                     state.settings.arrowMode = s.arrowMode;
                 }
+                if (typeof refreshStrokeDashButtons === 'function') {
+                    refreshStrokeDashButtons(s.strokeDash);
+                }
                 shapeSizeGroup.style.display = 'flex';
             } else {
                 lineWidthInput.value = state.settings.lineWidth;
@@ -3894,6 +4296,9 @@
                 updatePreviewIcon('stroke', state.settings.strokeColor, state.settings.strokeTransparent, state.settings.strokeOpacity);
                 updatePreviewIcon('fill', state.settings.fillColor, state.settings.fillTransparent, state.settings.fillOpacity);
                 updatePreviewIcon('text', state.settings.textColor, state.settings.textTransparent, state.settings.textOpacity);
+                if (typeof refreshStrokeDashButtons === 'function') {
+                    refreshStrokeDashButtons(state.settings.strokeDash || 'solid');
+                }
                 shapeSizeGroup.style.display = 'none';
             }
         }
@@ -4814,10 +5219,116 @@
             const rect = canvas.getBoundingClientRect();
             const visualScale = rect.width ? (canvas.width / rect.width) : 1;
 
-            state.shapes.forEach((shape, index) => {
-                const isSelected = state.selectedShapeIndices ? state.selectedShapeIndices.includes(index) : index === state.selectedShapeIndex;
-                drawShape(shape, isSelected, visualScale);
+            // Build selected id set for this render pass (leaves) and collect selected groups (drawn separately).
+            const _selIdSet = new Set();
+            const _selectedGroups = [];
+            getSelectedNodes().forEach(s => {
+                if (isGroup(s)) _selectedGroups.push(s);
+                else _selIdSet.add(s.id);
             });
+            // Recursively draw nodes. Groups themselves don't render, only their descendant leaves do.
+            // If a group has a rotation, apply it to the context so all children render rotated as one.
+            // In Isolation Mode, leaves outside the active group are drawn dimmed.
+            const _activeGroup = getActiveGroup();
+            (function drawNodes(nodes, isInsideActive) {
+                for (const node of nodes) {
+                    if (isGroup(node)) {
+                        const enteringActive = _activeGroup && node === _activeGroup;
+                        const childInside = isInsideActive || enteringActive;
+                        if (node.rotation) {
+                            const gp = getGroupPivot(node);
+                            ctx.save();
+                            ctx.translate(gp.x, gp.y);
+                            ctx.rotate(node.rotation);
+                            ctx.translate(-gp.x, -gp.y);
+                            drawNodes(node.children, childInside);
+                            ctx.restore();
+                            continue;
+                        }
+                        drawNodes(node.children, childInside);
+                    } else {
+                        const dim = _activeGroup && !isInsideActive;
+                        if (dim) {
+                            ctx.save();
+                            ctx.globalAlpha = 0.35;
+                            drawShape(node, false, visualScale);
+                            ctx.restore();
+                        } else {
+                            drawShape(node, _selIdSet.has(node.id), visualScale);
+                        }
+                    }
+                }
+            })(state.shapes, !_activeGroup);
+            // Active-group (isolation) indicator: a subtle frame around the group being edited.
+            if (_activeGroup) {
+                const ab = getGroupBounds(_activeGroup);
+                if (ab) {
+                    const pad = 8 * visualScale;
+                    ctx.save();
+                    if (_activeGroup.rotation) {
+                        const p = getGroupPivot(_activeGroup);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(_activeGroup.rotation);
+                        ctx.translate(-p.x, -p.y);
+                    }
+                    ctx.strokeStyle = 'rgba(9, 105, 218, 0.7)';
+                    ctx.lineWidth = 1 * visualScale;
+                    ctx.setLineDash([2 * visualScale, 3 * visualScale]);
+                    ctx.strokeRect(ab.minX - pad, ab.minY - pad,
+                        (ab.maxX - ab.minX) + pad * 2, (ab.maxY - ab.minY) + pad * 2);
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
+            }
+
+            // Group selection indicator: dashed bounding box + resize/rotate handles.
+            if (_selectedGroups.length > 0) {
+                _selectedGroups.forEach(g => {
+                    const b = getGroupBounds(g);
+                    if (!b) return;
+                    const pad = 4 * visualScale;
+                    const minX = b.minX - pad, minY = b.minY - pad;
+                    const maxX = b.maxX + pad, maxY = b.maxY + pad;
+                    // Apply group rotation around the stable pivot.
+                    ctx.save();
+                    if (g.rotation) {
+                        const p = getGroupPivot(g);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(g.rotation);
+                        ctx.translate(-p.x, -p.y);
+                    }
+                    // Dashed bounding box
+                    ctx.strokeStyle = '#0969da';
+                    ctx.lineWidth = 1.5 * visualScale;
+                    ctx.setLineDash([6 * visualScale, 4 * visualScale]);
+                    ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+                    ctx.setLineDash([]);
+                    // Handles
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1 * visualScale;
+                    const hs = 8 * visualScale;
+                    const drawH = (hx, hy) => {
+                        ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+                        ctx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
+                    };
+                    drawH(minX, minY); drawH(maxX, minY); drawH(maxX, maxY); drawH(minX, maxY);
+                    drawH((minX + maxX) / 2, minY); drawH((minX + maxX) / 2, maxY);
+                    drawH(minX, (minY + maxY) / 2); drawH(maxX, (minY + maxY) / 2);
+                    // Rotation handle
+                    const cx2 = (minX + maxX) / 2;
+                    const rotY = minY - 30 * visualScale;
+                    ctx.beginPath();
+                    ctx.moveTo(cx2, minY);
+                    ctx.lineTo(cx2, rotY + 8 * visualScale);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(cx2, rotY, 10 * visualScale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            }
 
             if (state.isDragging && state.editingTool !== 'select') {
                 // Logic was redundant because mousedown ALREADY adds the shape to state.shapes
@@ -4862,13 +5373,14 @@
 
             // --- Visual Anchors Overlay ---
             const isDrawingLine = (state.editingTool === 'line' || state.editingTool === 'arrow' || state.editingTool === 'elbow-connector') && state.isDragging;
-            const isResizingLine = state.editingTool === 'select' && state.selectedShapeIndex !== -1 &&
-                (state.shapes[state.selectedShapeIndex].type === 'line' || state.shapes[state.selectedShapeIndex].type === 'arrow') &&
+            const primaryNode = getPrimarySelectedNode();
+            const isResizingLine = state.editingTool === 'select' && primaryNode &&
+                (primaryNode.type === 'line' || primaryNode.type === 'arrow') &&
                 state.isDragging && (state.resizeMode === 'start' || state.resizeMode === 'end');
             const isHoveringLine = (state.editingTool === 'line' || state.editingTool === 'arrow' || state.editingTool === 'elbow-connector') && !state.isDragging;
 
             if (isDrawingLine || isResizingLine || isHoveringLine) {
-                const currentShapeId = isResizingLine ? state.shapes[state.selectedShapeIndex].id : (state.shapes.length > 0 && state.isDragging ? state.shapes[state.shapes.length - 1].id : null);
+                const currentShapeId = isResizingLine ? primaryNode.id : (state.shapes.length > 0 && state.isDragging ? state.shapes[state.shapes.length - 1].id : null);
 
                 const mx = state.cursorX || 0;
                 const my = state.cursorY || 0;
@@ -4980,108 +5492,83 @@
         const layerControlPanel = document.getElementById('layer-control-panel');
 
         function updateLayerPanelVisibility() {
-            const hasSelection = state.selectedShapeIndex !== -1 ||
-                (state.selectedShapeIndices && state.selectedShapeIndices.length > 0);
-            if (hasSelection) {
+            if (hasSelection()) {
                 layerControlPanel.classList.add('show');
             } else {
                 layerControlPanel.classList.remove('show');
             }
         }
 
-        function getSelectedIndices() {
-            if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
-                return [...state.selectedShapeIndices].sort((a, b) => a - b);
-            } else if (state.selectedShapeIndex !== -1) {
-                return [state.selectedShapeIndex];
-            }
-            return [];
+        // Sorted indices of selected root-level nodes (ascending).
+        function getSortedSelectedIndices() {
+            return getSelectedIndices().slice().sort((a, b) => a - b);
         }
 
         function moveShapesToFront() {
-            const indices = getSelectedIndices();
+            const container = getActiveContainer();
+            const indices = getSortedSelectedIndices();
             if (indices.length === 0) return;
-            if (indices[indices.length - 1] === state.shapes.length - 1 && indices.length === 1) return;
+            if (indices[indices.length - 1] === container.length - 1 && indices.length === 1) return;
 
             pushHistory();
-            // Extract shapes in order (from highest index to lowest to avoid shifting issues)
             const shapes = [];
             for (let i = indices.length - 1; i >= 0; i--) {
-                shapes.unshift(state.shapes.splice(indices[i], 1)[0]);
+                shapes.unshift(container.splice(indices[i], 1)[0]);
             }
-            // Add to end
-            const newStartIndex = state.shapes.length;
-            state.shapes.push(...shapes);
-
-            // Update selection
-            const newIndices = shapes.map((_, i) => newStartIndex + i);
-            state.selectedShapeIndices = newIndices;
-            state.selectedShapeIndex = newIndices[newIndices.length - 1];
+            container.push(...shapes);
+            setSelectedIds(shapes.map(s => s.id));
             redrawCanvas();
         }
 
         function moveShapesForward() {
-            const indices = getSelectedIndices();
+            const container = getActiveContainer();
+            const indices = getSortedSelectedIndices();
             if (indices.length === 0) return;
-            // Can't move forward if highest selected is already at top
-            if (indices[indices.length - 1] >= state.shapes.length - 1) return;
+            if (indices[indices.length - 1] >= container.length - 1) return;
 
             pushHistory();
-            // Move from highest to lowest index
+            const selIds = indices.map(i => container[i].id);
             for (let i = indices.length - 1; i >= 0; i--) {
                 const idx = indices[i];
-                const temp = state.shapes[idx];
-                state.shapes[idx] = state.shapes[idx + 1];
-                state.shapes[idx + 1] = temp;
+                const temp = container[idx];
+                container[idx] = container[idx + 1];
+                container[idx + 1] = temp;
             }
-
-            // Update selection (each moved up by 1)
-            const newIndices = indices.map(i => i + 1);
-            state.selectedShapeIndices = newIndices;
-            state.selectedShapeIndex = newIndices[newIndices.length - 1];
+            setSelectedIds(selIds);
             redrawCanvas();
         }
 
         function moveShapesBackward() {
-            const indices = getSelectedIndices();
+            const container = getActiveContainer();
+            const indices = getSortedSelectedIndices();
             if (indices.length === 0) return;
-            // Can't move backward if lowest selected is already at bottom
             if (indices[0] <= 0) return;
 
             pushHistory();
-            // Move from lowest to highest index
+            const selIds = indices.map(i => container[i].id);
             for (let i = 0; i < indices.length; i++) {
                 const idx = indices[i];
-                const temp = state.shapes[idx];
-                state.shapes[idx] = state.shapes[idx - 1];
-                state.shapes[idx - 1] = temp;
+                const temp = container[idx];
+                container[idx] = container[idx - 1];
+                container[idx - 1] = temp;
             }
-
-            // Update selection (each moved down by 1)
-            const newIndices = indices.map(i => i - 1);
-            state.selectedShapeIndices = newIndices;
-            state.selectedShapeIndex = newIndices[0];
+            setSelectedIds(selIds);
             redrawCanvas();
         }
 
         function moveShapesToBack() {
-            const indices = getSelectedIndices();
+            const container = getActiveContainer();
+            const indices = getSortedSelectedIndices();
             if (indices.length === 0) return;
             if (indices[0] === 0 && indices.length === 1) return;
 
             pushHistory();
-            // Extract shapes in order (from highest index to lowest to avoid shifting issues)
             const shapes = [];
             for (let i = indices.length - 1; i >= 0; i--) {
-                shapes.unshift(state.shapes.splice(indices[i], 1)[0]);
+                shapes.unshift(container.splice(indices[i], 1)[0]);
             }
-            // Add to beginning
-            state.shapes.unshift(...shapes);
-
-            // Update selection
-            const newIndices = shapes.map((_, i) => i);
-            state.selectedShapeIndices = newIndices;
-            state.selectedShapeIndex = newIndices[0];
+            container.unshift(...shapes);
+            setSelectedIds(shapes.map(s => s.id));
             redrawCanvas();
         }
 
@@ -5544,6 +6031,11 @@
         // 図形の境界取得（Rect/Circle対応）
         function getShapeBounds(shape) {
             if (!shape) return null;
+            if (isGroup(shape)) {
+                const b = getGroupBounds(shape);
+                if (!b) return null;
+                return { x: b.minX, y: b.minY, width: b.maxX - b.minX, height: b.maxY - b.minY };
+            }
             const minX = Math.min(shape.x, shape.x2);
             const minY = Math.min(shape.y, shape.y2);
             const w = Math.abs(shape.x2 - shape.x);
@@ -5623,6 +6115,16 @@
             ctx.lineWidth = shape.lineWidth || state.settings.lineWidth;
             ctx.lineJoin = 'round';
             ctx.lineCap = 'round';
+            const _dashStyle = shape.strokeDash;
+            const _lw = ctx.lineWidth;
+            if (_dashStyle === 'dashed') {
+                ctx.setLineDash([_lw * 3, _lw * 2]);
+            } else if (_dashStyle === 'dotted') {
+                ctx.lineCap = 'round';
+                ctx.setLineDash([0.1, _lw * 2]);
+            } else {
+                ctx.setLineDash([]);
+            }
 
             const x = Math.min(shape.x, shape.x2);
             const y = Math.min(shape.y, shape.y2);
@@ -6126,6 +6628,19 @@
         }
 
         function hitTest(shape, mx, my) {
+            // Group: recurse, inverse-rotating the query point if the group has rotation.
+            if (isGroup(shape)) {
+                let lx = mx, ly = my;
+                if (shape.rotation) {
+                    const p = getGroupPivot(shape);
+                    const r = getRotatedPoint(mx, my, p.x, p.y, -shape.rotation);
+                    lx = r.x; ly = r.y;
+                }
+                for (const child of shape.children) {
+                    if (hitTest(child, lx, ly)) return true;
+                }
+                return false;
+            }
             // If shape has rotation, we need to rotate point into shape's local space
             if (shape.rotation && (shape.type === 'rect' || shape.type === 'circle' || shape.type === 'stamp' || shape.type === 'text' || shape.type === 'rounded-rect' || shape.type === 'balloon' || shape.type === 'freehand')) {
                 const minX = Math.min(shape.x, shape.x2);
@@ -6250,6 +6765,34 @@
             const rect = canvas.getBoundingClientRect();
             const visualScale = rect.width ? (canvas.width / rect.width) : 1;
             const handleSize = 10 * visualScale; // Scaled hit area
+
+            // Groups: use the padded bounding box (same layout as the drawn indicator).
+            if (isGroup(shape)) {
+                const b = getGroupBounds(shape);
+                if (!b) return null;
+                const pad = 4 * visualScale;
+                const minX = b.minX - pad, minY = b.minY - pad;
+                const maxX = b.maxX + pad, maxY = b.maxY + pad;
+                let lx = mx, ly = my;
+                if (shape.rotation) {
+                    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+                    const rotated = getRotatedPoint(mx, my, cx, cy, -shape.rotation);
+                    lx = rotated.x; ly = rotated.y;
+                }
+                const cx = (minX + maxX) / 2;
+                const rotHandleY = minY - 30 * visualScale;
+                if (Math.abs(lx - cx) <= 15 * visualScale && Math.abs(ly - rotHandleY) <= 15 * visualScale) return 'rotate';
+                const check = (hx, hy) => Math.abs(lx - hx) <= handleSize && Math.abs(ly - hy) <= handleSize;
+                if (check(minX, minY)) return 'nw';
+                if (check(maxX, minY)) return 'ne';
+                if (check(maxX, maxY)) return 'se';
+                if (check(minX, maxY)) return 'sw';
+                if (check((minX + maxX) / 2, minY)) return 'n';
+                if (check((minX + maxX) / 2, maxY)) return 's';
+                if (check(minX, (minY + maxY) / 2)) return 'w';
+                if (check(maxX, (minY + maxY) / 2)) return 'e';
+                return null;
+            }
 
             const isLine = shape.type === 'line' || shape.type === 'arrow';
 
@@ -6395,6 +6938,7 @@
                     strokeColor: state.settings.strokeColor,
                     strokeTransparent: state.settings.strokeTransparent,
                     strokeOpacity: state.settings.strokeOpacity,
+                    strokeDash: state.settings.strokeDash,
                     lineWidth: state.settings.lineWidth,
                     fillColor: 'transparent',
                     fillTransparent: true
@@ -6439,8 +6983,8 @@
                         fillTransparent: true
                     });
 
-                    state.selectedShapeIndex = state.shapes.length - 1;
-                    state.selectedShapeIndices = [state.selectedShapeIndex];
+                    const _last1 = transferLastShapeToActiveGroup() || state.shapes[state.shapes.length - 1];
+                    setSelectedIds([_last1.id]);
 
                     // Switch to Select Tool after placement
                     state.editingTool = 'select';
@@ -6456,100 +7000,111 @@
                     return;
                 }
             } else if (state.editingTool === 'select' || state.editingTool === 'marquee') {
-                // Check for resize handle on SELECTED object
-                // Allow multi-shape resize when Shift is held
-                if (state.selectedShapeIndex !== -1 && state.selectedShapeIndices && state.selectedShapeIndices.length >= 1) {
-                    const selectedShape = state.shapes[state.selectedShapeIndex];
-                    const handle = getHandleAtPosition(selectedShape, pos.x, pos.y);
-                    // Allow corner and side handles for multi-resize
+                // Check for resize handle on the primary selected object (in local frame).
+                const primary = getPrimarySelectedNode();
+                if (primary) {
+                    const lp = worldPointToActiveLocal(pos.x, pos.y);
+                    const handle = getHandleAtPosition(primary, lp.x, lp.y);
                     const isResizeHandle = handle && ['nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w'].includes(handle);
-                    const isMultiResize = e.shiftKey && state.selectedShapeIndices.length > 1 && isResizeHandle;
-                    const isSingleResize = state.selectedShapeIndices.length === 1 && handle;
+                    const selCount = state.selectedIds.length;
+                    const isMultiResize = e.shiftKey && selCount > 1 && isResizeHandle;
+                    const isSingleResize = selCount === 1 && handle;
 
                     if (isSingleResize || isMultiResize) {
                         state.isDragging = true;
                         state.resizeMode = handle;
-                        state.originalShapeProps = JSON.parse(JSON.stringify(selectedShape)); // Clone
+                        state.originalShapeProps = JSON.parse(JSON.stringify(primary));
                         state.isMultiResize = isMultiResize;
 
                         if (isMultiResize) {
-                            // Store original props for all selected shapes
+                            // Original snapshots keyed by node id.
                             state.originalShapePropsMap = new Map();
-                            state.selectedShapeIndices.forEach(ind => {
-                                if (state.shapes[ind]) {
-                                    state.originalShapePropsMap.set(ind, JSON.parse(JSON.stringify(state.shapes[ind])));
-                                }
+                            getSelectedNodes().forEach(node => {
+                                state.originalShapePropsMap.set(node.id, JSON.parse(JSON.stringify(node)));
                             });
                         }
 
-                        pushHistory(); // Undo point
-                        return; // Done
+                        pushHistory();
+                        return;
                     }
                 }
 
-                // Check for object selection
-                let found = -1;
-                for (let i = state.shapes.length - 1; i >= 0; i--) {
-                    if (hitTest(state.shapes[i], pos.x, pos.y)) {
-                        found = i;
-                        break;
+                // PowerPoint-style group entry, with ancestor-rotation-aware hit tests.
+                // The click position is transformed into the active container's local frame
+                // before testing children; this is re-computed whenever the path changes.
+                const hitInActiveContainer = () => {
+                    const lp = worldPointToActiveLocal(pos.x, pos.y);
+                    const container = getActiveContainer();
+                    for (let i = container.length - 1; i >= 0; i--) {
+                        if (hitTest(container[i], lp.x, lp.y)) return container[i];
                     }
+                    return null;
+                };
+                let hitNode = hitInActiveContainer();
+                // Clicks outside the active group's (rotated) bounds exit isolation and retry.
+                // Clicks inside the active group's bbox but not on any child stay in isolation.
+                while (!hitNode && state.activeGroupPath.length > 0) {
+                    const activeG = getActiveGroup();
+                    const b = activeG ? getGroupBounds(activeG) : null;
+                    // getGroupBounds is in the active group's local frame, so test local position.
+                    const lp = worldPointToActiveLocal(pos.x, pos.y);
+                    const pad = 8;
+                    if (b && lp.x >= b.minX - pad && lp.x <= b.maxX + pad && lp.y >= b.minY - pad && lp.y <= b.maxY + pad) {
+                        break; // stay in isolation
+                    }
+                    state.activeGroupPath.pop();
+                    hitNode = hitInActiveContainer();
                 }
+                // Clicked on a group that's already selected → enter it and re-hit its children.
+                if (hitNode && isGroup(hitNode) && isIdSelected(hitNode.id) && !e.shiftKey) {
+                    state.activeGroupPath.push(hitNode.id);
+                    const lp2 = worldPointToActiveLocal(pos.x, pos.y);
+                    let inner = null;
+                    for (let i = hitNode.children.length - 1; i >= 0; i--) {
+                        if (hitTest(hitNode.children[i], lp2.x, lp2.y)) { inner = hitNode.children[i]; break; }
+                    }
+                    hitNode = inner; // may be null (empty space inside group)
+                }
+                const foundId = hitNode ? hitNode.id : null;
 
                 if (e.shiftKey) {
-                    if (found !== -1) {
-                        if (!state.selectedShapeIndices) state.selectedShapeIndices = [];
-                        const idx = state.selectedShapeIndices.indexOf(found);
-                        if (idx !== -1) {
-                            state.selectedShapeIndices.splice(idx, 1);
-                            if (state.selectedShapeIndex === found) {
-                                state.selectedShapeIndex = state.selectedShapeIndices.length > 0 ? state.selectedShapeIndices[state.selectedShapeIndices.length - 1] : -1;
-                            }
+                    if (foundId) {
+                        if (isIdSelected(foundId)) {
+                            removeSelectedId(foundId);
                         } else {
-                            state.selectedShapeIndices.push(found);
-                            state.selectedShapeIndex = found;
+                            addSelectedId(foundId);
                         }
                     }
                 } else {
-                    if (found !== -1) {
-                        if (!state.selectedShapeIndices) state.selectedShapeIndices = [];
-                        // If clicking on an already selected item (without shift), keep selection for potential drag
-                        if (!state.selectedShapeIndices.includes(found)) {
-                            state.selectedShapeIndices = [found];
-                            state.selectedShapeIndex = found;
+                    if (foundId) {
+                        if (!isIdSelected(foundId)) {
+                            setSelectedIds([foundId]);
                         } else {
-                            state.selectedShapeIndex = found; // Update primary
+                            // Make the clicked one the primary (last in list).
+                            const rest = state.selectedIds.filter(x => x !== foundId);
+                            setSelectedIds([...rest, foundId]);
                         }
                     } else {
-                        state.selectedShapeIndices = [];
-                        state.selectedShapeIndex = -1;
+                        setSelectedIds([]);
                     }
                 }
 
-                if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0 && found !== -1 && state.selectedShapeIndices.includes(found)) {
+                if (hasSelection() && foundId && isIdSelected(foundId)) {
                     state.isDragging = true;
                     state.resizeMode = 'move';
 
-                    // Prepare group drag
                     state.originalShapePropsMap = new Map();
-                    state.selectedShapeIndices.forEach(ind => {
-                        if (state.shapes[ind]) {
-                            state.originalShapePropsMap.set(ind, JSON.parse(JSON.stringify(state.shapes[ind])));
-                        }
+                    getSelectedNodes().forEach(node => {
+                        state.originalShapePropsMap.set(node.id, JSON.parse(JSON.stringify(node)));
                     });
-                    // Also set single prop for compatibility
-                    state.originalShapeProps = JSON.parse(JSON.stringify(state.shapes[found]));
+                    state.originalShapeProps = JSON.parse(JSON.stringify(findNodeById(state.shapes, foundId)));
 
                     pushHistory();
-                } else if (found === -1 && state.editingTool === 'marquee') {
-                    // marqueeツール: 矩形選択開始
+                } else if (!foundId && state.editingTool === 'marquee') {
                     state.isMarqueeSelecting = true;
                     state.isDragging = false;
                 } else {
                     state.isDragging = false;
-                    if (!state.selectedShapeIndices || state.selectedShapeIndices.length === 0) {
-                        state.selectedShapeIndex = -1;
-                    }
                 }
                 syncUIToSelection();
                 redrawCanvas();
@@ -6574,8 +7129,8 @@
                         textOpacity: state.settings.textOpacity,
                         fontSize: state.settings.fontSize
                     });
-                    state.selectedShapeIndex = state.shapes.length - 1;
-                    state.selectedShapeIndices = [state.selectedShapeIndex];
+                    const _last2 = transferLastShapeToActiveGroup() || state.shapes[state.shapes.length - 1];
+                    setSelectedIds([_last2.id]);
                     state.isDragging = false; // Text is click-to-add, usually
                     textInput.value = 'Text';
                     textInput.focus();
@@ -6594,6 +7149,7 @@
                         strokeColor: state.settings.strokeColor,
                         strokeTransparent: state.settings.strokeTransparent,
                         strokeOpacity: state.settings.strokeOpacity,
+                        strokeDash: state.settings.strokeDash,
                         fillColor: state.settings.fillColor,
                         fillTransparent: state.settings.fillTransparent,
                         fillOpacity: state.settings.fillOpacity,
@@ -6625,6 +7181,7 @@
                         strokeColor: state.settings.strokeColor,
                         strokeTransparent: state.settings.strokeTransparent,
                         strokeOpacity: state.settings.strokeOpacity,
+                        strokeDash: state.settings.strokeDash,
                         lineWidth: state.settings.lineWidth,
                         arrowMode: type === 'arrow' ? state.settings.arrowMode : undefined,
                         startConnectedTo: startConn,
@@ -6774,26 +7331,25 @@
 
                 // Determine cursor style based on hover
                 let cursor = 'default';
-                if ((state.editingTool === 'select' || state.editingTool === 'marquee') && state.selectedShapeIndex !== -1) {
-                    const handle = getHandleAtPosition(state.shapes[state.selectedShapeIndex], pos.x, pos.y);
+                const _primaryHover = getPrimarySelectedNode();
+                if ((state.editingTool === 'select' || state.editingTool === 'marquee') && _primaryHover) {
+                    const handle = getHandleAtPosition(_primaryHover, pos.x, pos.y);
                     if (handle) {
                         if (handle === 'nw' || handle === 'se') cursor = 'nwse-resize';
                         else if (handle === 'ne' || handle === 'sw') cursor = 'nesw-resize';
                         else if (handle === 'n' || handle === 's') cursor = 'ns-resize';
                         else if (handle === 'e' || handle === 'w') cursor = 'ew-resize';
                         else if (handle === 'start' || handle === 'end') cursor = 'move';
-                        else if (handle === 'rotate') cursor = 'alias'; // Distinct cursor for rotation
+                        else if (handle === 'rotate') cursor = 'alias';
                         else if (handle && handle.startsWith('routeHandle:')) cursor = 'pointer';
-                    } else if (hitTest(state.shapes[state.selectedShapeIndex], pos.x, pos.y)) {
+                    } else if (hitTest(_primaryHover, pos.x, pos.y)) {
                         cursor = 'grab';
                     }
                 }
-                if (cursor === 'default' && (state.editingTool === 'select' || state.editingTool === 'marquee') && state.selectedShapeIndices && state.selectedShapeIndices.length > 1) {
-                    for (let i = 0; i < state.selectedShapeIndices.length; i++) {
-                        if (hitTest(state.shapes[state.selectedShapeIndices[i]], pos.x, pos.y)) {
-                            cursor = 'grab';
-                            break;
-                        }
+                if (cursor === 'default' && (state.editingTool === 'select' || state.editingTool === 'marquee') && state.selectedIds.length > 1) {
+                    const selNodes = getSelectedNodes();
+                    for (const node of selNodes) {
+                        if (hitTest(node, pos.x, pos.y)) { cursor = 'grab'; break; }
                     }
                 }
                 if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
@@ -6803,34 +7359,152 @@
             state.dragCurrentX = pos.x;
             state.dragCurrentY = pos.y;
 
-            if ((state.editingTool === 'select' || state.editingTool === 'marquee') && state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
-                // Current raw mouse position
-                const dx = pos.x - state.dragStartX;
-                const dy = pos.y - state.dragStartY;
+            if ((state.editingTool === 'select' || state.editingTool === 'marquee') && hasSelection()) {
+                // World-space drag delta, rotated into the active container's local frame
+                // so moves inside a rotated group track the visual cursor direction.
+                const _dxWorld = pos.x - state.dragStartX;
+                const _dyWorld = pos.y - state.dragStartY;
+                const _ancAng = getActiveAncestorRotation();
+                const _cA = Math.cos(-_ancAng), _sA = Math.sin(-_ancAng);
+                const dx = _dxWorld * _cA - _dyWorld * _sA;
+                const dy = _dxWorld * _sA + _dyWorld * _cA;
 
                 if (state.resizeMode === 'move' && state.originalShapePropsMap) {
-                    state.selectedShapeIndices.forEach(ind => {
-                        const s = state.shapes[ind];
-                        const orig = state.originalShapePropsMap.get(ind);
-                        if (s && orig) {
-                            s.x = orig.x + dx;
-                            s.y = orig.y + dy;
-                            if (s.x2 !== undefined) s.x2 = orig.x2 + dx;
-                            if (s.y2 !== undefined) s.y2 = orig.y2 + dy;
-                            // Freehand: move all points
-                            if (s.type === 'freehand' && s.points && orig.points) {
-                                for (let pi = 0; pi < s.points.length; pi++) {
-                                    s.points[pi].x = orig.points[pi].x + dx;
-                                    s.points[pi].y = orig.points[pi].y + dy;
-                                }
+                    const translateLeaf = (s, orig, dx, dy) => {
+                        s.x = orig.x + dx;
+                        s.y = orig.y + dy;
+                        if (s.x2 !== undefined) s.x2 = orig.x2 + dx;
+                        if (s.y2 !== undefined) s.y2 = orig.y2 + dy;
+                        if (s.type === 'freehand' && s.points && orig.points) {
+                            for (let pi = 0; pi < s.points.length; pi++) {
+                                s.points[pi].x = orig.points[pi].x + dx;
+                                s.points[pi].y = orig.points[pi].y + dy;
                             }
-                            updateConnectedLines(s);
                         }
+                        updateConnectedLines(s);
+                    };
+                    const translateNode = (node, origNode, dx, dy) => {
+                        if (!node || !origNode) return;
+                        if (isGroup(node) && isGroup(origNode)) {
+                            // Translate the group's stable pivot together with its children.
+                            if (origNode.pivot) {
+                                node.pivot = { x: origNode.pivot.x + dx, y: origNode.pivot.y + dy };
+                            }
+                            for (let i = 0; i < node.children.length; i++) {
+                                translateNode(node.children[i], origNode.children[i], dx, dy);
+                            }
+                        } else {
+                            translateLeaf(node, origNode, dx, dy);
+                        }
+                    };
+                    getSelectedNodes().forEach(node => {
+                        const orig = state.originalShapePropsMap.get(node.id);
+                        if (orig) translateNode(node, orig, dx, dy);
                     });
                     redrawCanvas();
-                } else if (state.resizeMode && state.selectedShapeIndex !== -1) {
-                    const s = state.shapes[state.selectedShapeIndex];
+                } else if (state.resizeMode && getPrimarySelectedNode()) {
+                    const s = getPrimarySelectedNode();
                     const orig = state.originalShapeProps;
+                    // Resize/rotate math operates in the shape's parent local frame.
+                    const _posL = worldPointToActiveLocal(pos.x, pos.y);
+
+                    // --- Group resize/rotate ---
+                    if (isGroup(s) && orig && isGroup(orig)) {
+                        const ob = getGroupBounds(orig);
+                        if (!ob) { redrawCanvas(); return; }
+                        // Use the original group's stable pivot for rotation math.
+                        const _oPivot = getGroupPivot(orig);
+                        const oCx = _oPivot.x;
+                        const oCy = _oPivot.y;
+                        if (state.resizeMode === 'rotate') {
+                            const angle = Math.atan2(_posL.y - oCy, _posL.x - oCx);
+                            let finalAngle = angle + Math.PI / 2;
+                            if (e.shiftKey) {
+                                const deg = finalAngle * (180 / Math.PI);
+                                const snap = Math.round(deg / 15) * 15;
+                                finalAngle = snap * (Math.PI / 180);
+                            }
+                            s.rotation = finalAngle;
+                        } else {
+                            // Corner/side resize: scale all descendant leaves against the anchor (opposite side).
+                            let lx = _posL.x, ly = _posL.y;
+                            if (orig.rotation) {
+                                const localP = getRotatedPoint(_posL.x, _posL.y, oCx, oCy, -orig.rotation);
+                                lx = localP.x; ly = localP.y;
+                            }
+                            let tMinX = ob.minX, tMaxX = ob.maxX, tMinY = ob.minY, tMaxY = ob.maxY;
+                            if (state.resizeMode.includes('w')) tMinX = lx;
+                            if (state.resizeMode.includes('e')) tMaxX = lx;
+                            if (state.resizeMode.includes('n')) tMinY = ly;
+                            if (state.resizeMode.includes('s')) tMaxY = ly;
+                            const oW = ob.maxX - ob.minX;
+                            const oH = ob.maxY - ob.minY;
+                            let nW = tMaxX - tMinX;
+                            let nH = tMaxY - tMinY;
+                            // Keep aspect ratio on shift for corner handles.
+                            const isCorner = state.resizeMode.length === 2;
+                            if (e.shiftKey && isCorner && oW > 0 && oH > 0) {
+                                const ratio = oW / oH;
+                                if (Math.abs(nW) / Math.abs(nH || 1) > ratio) {
+                                    nH = Math.sign(nH || 1) * Math.abs(nW) / ratio;
+                                } else {
+                                    nW = Math.sign(nW || 1) * Math.abs(nH) * ratio;
+                                }
+                                if (state.resizeMode.includes('w')) tMinX = tMaxX - nW; else tMaxX = tMinX + nW;
+                                if (state.resizeMode.includes('n')) tMinY = tMaxY - nH; else tMaxY = tMinY + nH;
+                            }
+                            const sx = oW !== 0 ? (tMaxX - tMinX) / oW : 1;
+                            const sy = oH !== 0 ? (tMaxY - tMinY) / oH : 1;
+                            // Walk original and current tree in parallel and scale each leaf.
+                            const scaleLeaf = (leaf, origLeaf) => {
+                                const relX = (origLeaf.x - ob.minX);
+                                const relY = (origLeaf.y - ob.minY);
+                                leaf.x = tMinX + relX * sx;
+                                leaf.y = tMinY + relY * sy;
+                                if (origLeaf.x2 !== undefined) {
+                                    leaf.x2 = tMinX + (origLeaf.x2 - ob.minX) * sx;
+                                    leaf.y2 = tMinY + (origLeaf.y2 - ob.minY) * sy;
+                                }
+                                if (origLeaf.fontSize) {
+                                    const avg = (Math.abs(sx) + Math.abs(sy)) / 2;
+                                    leaf.fontSize = Math.max(6, origLeaf.fontSize * avg);
+                                }
+                                if (origLeaf.lineWidth) {
+                                    const avg = (Math.abs(sx) + Math.abs(sy)) / 2;
+                                    leaf.lineWidth = Math.max(0.5, origLeaf.lineWidth * avg);
+                                }
+                                if (origLeaf.cornerRadius !== undefined) {
+                                    const avg = (Math.abs(sx) + Math.abs(sy)) / 2;
+                                    leaf.cornerRadius = Math.max(0, origLeaf.cornerRadius * avg);
+                                }
+                                if (origLeaf.type === 'freehand' && origLeaf.points) {
+                                    leaf.points = origLeaf.points.map(p => ({
+                                        x: tMinX + (p.x - ob.minX) * sx,
+                                        y: tMinY + (p.y - ob.minY) * sy
+                                    }));
+                                }
+                            };
+                            const walkPair = (cur, origN) => {
+                                if (isGroup(cur) && isGroup(origN)) {
+                                    // Scale the stable pivot together with the children.
+                                    if (origN.pivot) {
+                                        cur.pivot = {
+                                            x: tMinX + (origN.pivot.x - ob.minX) * sx,
+                                            y: tMinY + (origN.pivot.y - ob.minY) * sy
+                                        };
+                                    }
+                                    for (let i = 0; i < cur.children.length; i++) {
+                                        walkPair(cur.children[i], origN.children[i]);
+                                    }
+                                } else {
+                                    scaleLeaf(cur, origN);
+                                }
+                            };
+                            walkPair(s, orig);
+                        }
+                        redrawCanvas();
+                        return;
+                    }
 
                     if (state.resizeMode === 'rotate') {
                         // Rotation Logic
@@ -6841,7 +7515,7 @@
                         const cx = minX + w / 2;
                         const cy = minY + h / 2;
 
-                        const angle = Math.atan2(pos.y - cy, pos.x - cx);
+                        const angle = Math.atan2(_posL.y - cy, _posL.x - cx);
                         // Start angle was -PI/2 (top)
                         // Snap to 15 degrees if shift
                         let finalAngle = angle + Math.PI / 2;
@@ -6871,13 +7545,13 @@
                         // For generic resize, we used 'tMinX' etc which were based on dragging.
 
                         // Let's correct lx/ly for rotation if needed
-                        let rmx = pos.x;
-                        let rmy = pos.y;
+                        let rmx = _posL.x;
+                        let rmy = _posL.y;
 
                         if (s.rotation) {
                             const cx = minX + w / 2;
                             const cy = minY + h / 2;
-                            const rotated = getRotatedPoint(pos.x, pos.y, cx, cy, -s.rotation);
+                            const rotated = getRotatedPoint(_posL.x, _posL.y, cx, cy, -s.rotation);
                             rmx = rotated.x;
                             rmy = rotated.y;
                         }
@@ -6895,11 +7569,11 @@
                         const minY = Math.min(s.y, s.y2);
 
                         // Handle rotation
-                        let rmx = pos.x;
+                        let rmx = _posL.x;
                         if (s.rotation) {
                             const cx = minX + w / 2;
                             const cy = minY + h / 2;
-                            const rotated = getRotatedPoint(pos.x, pos.y, cx, cy, -s.rotation);
+                            const rotated = getRotatedPoint(_posL.x, _posL.y, cx, cy, -s.rotation);
                             rmx = rotated.x;
                         }
 
@@ -6929,17 +7603,17 @@
                                 s.routeHandleOffsets = new Array(Math.max(0, bends.length - 1)).fill(0);
                             }
                             if (isHoriz) {
-                                s.routeHandleOffsets[hIdx] = pos.y - p1.y;
+                                s.routeHandleOffsets[hIdx] = _posL.y - p1.y;
                             } else {
-                                s.routeHandleOffsets[hIdx] = pos.x - p1.x;
+                                s.routeHandleOffsets[hIdx] = _posL.x - p1.x;
                             }
                         }
                     } else if (s.type === 'line' || s.type === 'arrow') {
                         if (state.resizeMode === 'start') {
                             if (e.shiftKey) {
                                 // Snap relative to End Point
-                                const dx = pos.x - s.x2;
-                                const dy = pos.y - s.y2;
+                                const dx = _posL.x - s.x2;
+                                const dy = _posL.y - s.y2;
                                 const angle = Math.atan2(dy, dx);
                                 const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
                                 const len = Math.sqrt(dx * dx + dy * dy);
@@ -6947,22 +7621,22 @@
                                 s.y = s.y2 + len * Math.sin(snap);
                                 s.startConnectedTo = null;
                             } else {
-                                const snap = findNearestAnchor(pos.x, pos.y, s.id);
+                                const snap = findNearestAnchor(_posL.x, _posL.y, s.id);
                                 if (snap) {
                                     s.x = snap.x;
                                     s.y = snap.y;
                                     s.startConnectedTo = { id: snap.shapeId, anchor: snap.anchor };
                                 } else {
-                                    s.x = pos.x;
-                                    s.y = pos.y;
+                                    s.x = _posL.x;
+                                    s.y = _posL.y;
                                     s.startConnectedTo = null;
                                 }
                             }
                         } else if (state.resizeMode === 'end') {
                             if (e.shiftKey) {
                                 // Snap relative to Start Point
-                                const dx = pos.x - s.x;
-                                const dy = pos.y - s.y;
+                                const dx = _posL.x - s.x;
+                                const dy = _posL.y - s.y;
                                 const angle = Math.atan2(dy, dx);
                                 const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
                                 const len = Math.sqrt(dx * dx + dy * dy);
@@ -6970,14 +7644,14 @@
                                 s.y2 = s.y + len * Math.sin(snap);
                                 s.endConnectedTo = null;
                             } else {
-                                const snap = findNearestAnchor(pos.x, pos.y, s.id);
+                                const snap = findNearestAnchor(_posL.x, _posL.y, s.id);
                                 if (snap) {
                                     s.x2 = snap.x;
                                     s.y2 = snap.y;
                                     s.endConnectedTo = { id: snap.shapeId, anchor: snap.anchor };
                                 } else {
-                                    s.x2 = pos.x;
-                                    s.y2 = pos.y;
+                                    s.x2 = _posL.x;
+                                    s.y2 = _posL.y;
                                     s.endConnectedTo = null;
                                 }
                             }
@@ -6988,12 +7662,8 @@
                         let targetX = orig.x; // placeholders
                         let targetY = orig.y; // placeholders
 
-                        // Calculate local Delta based on rotated mouse position
-                        // We need to use "current pos in local space" compare to "start pos in local space"? 
-                        // Or just map current pos to local space and calculate new bounds.
-
-                        let lx = pos.x;
-                        let ly = pos.y;
+                        let lx = _posL.x;
+                        let ly = _posL.y;
 
                         if (s.rotation) {
                             // Calculate Pivot for Un-rotation
@@ -7005,7 +7675,7 @@
                             const cy = minY + h / 2;
 
                             // Rotate the MOUSE position back to "Unrotated Axis Frame" of the Original Shape
-                            const localP = getRotatedPoint(pos.x, pos.y, cx, cy, -s.rotation);
+                            const localP = getRotatedPoint(_posL.x, _posL.y, cx, cy, -s.rotation);
                             lx = localP.x;
                             ly = localP.y;
                         }
@@ -7239,11 +7909,11 @@
                             else if (mode === 'e') { anchorX = origMinX; anchorY = origCenterY; }
 
                             // Apply scale to all other selected shapes
-                            state.selectedShapeIndices.forEach(ind => {
-                                if (ind === state.selectedShapeIndex) return; // Skip primary shape
-                                const otherOrig = state.originalShapePropsMap.get(ind);
-                                const otherShape = state.shapes[ind];
-                                if (!otherOrig || !otherShape) return;
+                            const _primaryId = getPrimarySelectedId();
+                            getSelectedNodes().forEach(otherShape => {
+                                if (otherShape.id === _primaryId) return; // Skip primary shape
+                                const otherOrig = state.originalShapePropsMap.get(otherShape.id);
+                                if (!otherOrig) return;
 
                                 // Skip lines/arrows for multi-resize
                                 if (otherShape.type === 'line' || otherShape.type === 'arrow') return;
@@ -7440,27 +8110,51 @@
                     currentShape.y2 = ty;
                 }
                 redrawCanvas();
-            } else if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
-                // Select mode - moving/resizing
-                const dx = pos.x - state.dragStartX;
-                const dy = pos.y - state.dragStartY;
+            } else if (hasSelection()) {
+                // Select mode - moving/resizing (local-frame delta under ancestor rotation)
+                const _dxW = pos.x - state.dragStartX;
+                const _dyW = pos.y - state.dragStartY;
+                const _aa = getActiveAncestorRotation();
+                const _c = Math.cos(-_aa), _s = Math.sin(-_aa);
+                const dx = _dxW * _c - _dyW * _s;
+                const dy = _dxW * _s + _dyW * _c;
 
                 if (state.resizeMode === 'move' && state.originalShapePropsMap) {
-                    state.selectedShapeIndices.forEach(ind => {
-                        const s = state.shapes[ind];
-                        const orig = state.originalShapePropsMap.get(ind);
-                        if (s && orig) {
-                            s.x = orig.x + dx;
-                            s.y = orig.y + dy;
-                            if (s.x2 !== undefined) s.x2 = orig.x2 + dx;
-                            if (s.y2 !== undefined) s.y2 = orig.y2 + dy;
-                            updateConnectedLines(s);
+                    const translateLeaf = (s, orig, dx, dy) => {
+                        s.x = orig.x + dx;
+                        s.y = orig.y + dy;
+                        if (s.x2 !== undefined) s.x2 = orig.x2 + dx;
+                        if (s.y2 !== undefined) s.y2 = orig.y2 + dy;
+                        if (s.type === 'freehand' && s.points && orig.points) {
+                            for (let pi = 0; pi < s.points.length; pi++) {
+                                s.points[pi].x = orig.points[pi].x + dx;
+                                s.points[pi].y = orig.points[pi].y + dy;
+                            }
                         }
+                        updateConnectedLines(s);
+                    };
+                    const translateNode = (node, origNode, dx, dy) => {
+                        if (!node || !origNode) return;
+                        if (isGroup(node) && isGroup(origNode)) {
+                            // Translate the group's stable pivot together with its children.
+                            if (origNode.pivot) {
+                                node.pivot = { x: origNode.pivot.x + dx, y: origNode.pivot.y + dy };
+                            }
+                            for (let i = 0; i < node.children.length; i++) {
+                                translateNode(node.children[i], origNode.children[i], dx, dy);
+                            }
+                        } else {
+                            translateLeaf(node, origNode, dx, dy);
+                        }
+                    };
+                    getSelectedNodes().forEach(node => {
+                        const orig = state.originalShapePropsMap.get(node.id);
+                        if (orig) translateNode(node, orig, dx, dy);
                     });
                     redrawCanvas();
-                } else if (state.resizeMode && state.selectedShapeIndex !== -1) {
+                } else if (state.resizeMode && getPrimarySelectedNode()) {
                     // Resize/Rotate - simplified for outside canvas
-                    const s = state.shapes[state.selectedShapeIndex];
+                    const s = getPrimarySelectedNode();
                     const orig = state.originalShapeProps;
 
                     if (state.resizeMode === 'rotate') {
@@ -7508,19 +8202,16 @@
                 var ey = Math.max(state.dragStartY, state.dragCurrentY);
                 // 十分なドラッグ距離がある場合のみ矩形選択
                 if (ex - sx > 3 || ey - sy > 3) {
-                    state.selectedShapeIndices = [];
-                    state.selectedShapeIndex = -1;
-                    for (var i = 0; i < state.shapes.length; i++) {
-                        var b = getShapeBounds(state.shapes[i]);
+                    const _container = getActiveContainer();
+                    const newIds = [];
+                    for (var i = 0; i < _container.length; i++) {
+                        var b = getShapeBounds(_container[i]);
                         if (!b) continue;
-                        // 図形全体が選択矩形に収まっていれば選択
                         if (b.x >= sx && b.x + b.width <= ex && b.y >= sy && b.y + b.height <= ey) {
-                            state.selectedShapeIndices.push(i);
+                            newIds.push(_container[i].id);
                         }
                     }
-                    if (state.selectedShapeIndices.length > 0) {
-                        state.selectedShapeIndex = state.selectedShapeIndices[state.selectedShapeIndices.length - 1];
-                    }
+                    setSelectedIds(newIds);
                 }
                 // selectモードに戻す
                 state.editingTool = 'select';
@@ -7558,8 +8249,15 @@
                         }
                     }
                 }
-                state.selectedShapeIndex = state.shapes.length - 1;
-                state.selectedShapeIndices = [state.selectedShapeIndex];
+                {
+                    const lastShape = state.shapes[state.shapes.length - 1];
+                    const activeG = getActiveGroup();
+                    if (activeG && lastShape) {
+                        state.shapes.pop();
+                        activeG.children.push(lastShape);
+                    }
+                    if (lastShape) setSelectedIds([lastShape.id]);
+                }
                 state.editingTool = 'select';
                 toolBtns.forEach(b => b.classList.remove('active'));
                 redrawCanvas();
@@ -7578,8 +8276,16 @@
                         const isRectLike = ['rect', 'rounded-rect', 'circle', 'balloon'].includes(shape.type);
                         let detected = false;
 
+                        // Textbox mode: fixed size, skip auto-detection.
+                        if (state._savedSettingsForTextbox) {
+                            const w = 200, h = 40;
+                            shape.x2 = shape.x + w;
+                            shape.y2 = shape.y + h;
+                            detected = true;
+                        }
+
                         // Try auto-detection for rect-like shapes
-                        if (isRectLike && originalImage && originalImage.width > 0) {
+                        if (!detected && isRectLike && originalImage && originalImage.width > 0) {
                             try {
                                 // Create temporary canvas to get image data from original image
                                 const tempCanvas = document.createElement('canvas');
@@ -7643,26 +8349,33 @@
                     clampShapeToCanvas(shape);
                 }
 
-                // Auto-Select Logic
-                state.selectedShapeIndex = state.shapes.length - 1;
-                state.selectedShapeIndices = [state.selectedShapeIndex];
+                // Auto-Select Logic (transfer newly-drawn shape into the active group if isolated).
+                if (state.shapes.length > 0) {
+                    const lastShape = state.shapes[state.shapes.length - 1];
+                    const activeG = getActiveGroup();
+                    if (activeG) {
+                        state.shapes.pop();
+                        activeG.children.push(lastShape);
+                    }
+                    setSelectedIds([lastShape.id]);
+                }
+
+                // Restore settings if this was a textbox placement.
+                if (state._savedSettingsForTextbox) {
+                    Object.assign(state.settings, state._savedSettingsForTextbox);
+                    state._savedSettingsForTextbox = null;
+                    saveSettings();
+                }
 
                 // Switch to Select Tool
                 state.editingTool = 'select';
                 toolBtns.forEach(b => b.classList.remove('active'));
 
+                syncUIToSelection();
                 redrawCanvas();
             } else {
                 // Select mode - clamp all moved/resized shapes
-                if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
-                    state.selectedShapeIndices.forEach(ind => {
-                        if (state.shapes[ind]) {
-                            clampShapeToCanvas(state.shapes[ind]);
-                        }
-                    });
-                } else if (state.selectedShapeIndex !== -1 && state.shapes[state.selectedShapeIndex]) {
-                    clampShapeToCanvas(state.shapes[state.selectedShapeIndex]);
-                }
+                getSelectedNodes().forEach(node => clampShapeToCanvas(node));
                 redrawCanvas();
             }
         });
@@ -7670,6 +8383,13 @@
         // Tool Buttons
         toolBtns.forEach(btn => {
             btn.addEventListener('click', () => {
+                // Restore settings if switching away from textbox placement.
+                if (state._savedSettingsForTextbox) {
+                    Object.assign(state.settings, state._savedSettingsForTextbox);
+                    state._savedSettingsForTextbox = null;
+                    saveSettings();
+                    syncUIToSelection();
+                }
                 toolBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.editingTool = btn.dataset.tool;
@@ -7700,35 +8420,44 @@
                 }
             }
 
+            // Escape: exit one level of group isolation (if any), else clear selection.
+            if (e.key === 'Escape') {
+                if (!modal.classList.contains('hidden') && !isTextEditing) {
+                    const tag = document.activeElement.tagName;
+                    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                        if (state.activeGroupPath.length > 0) {
+                            exitGroupOneLevel();
+                            redrawCanvas();
+                            e.preventDefault();
+                            return;
+                        }
+                        if (hasSelection()) {
+                            setSelectedIds([]);
+                            redrawCanvas();
+                            e.preventDefault();
+                            return;
+                        }
+                    }
+                }
+            }
+
             // Delete Object
             if (e.key === 'Delete' || e.key === 'Backspace') {
-                if (!modal.classList.contains('hidden') && (state.selectedShapeIndex !== -1 || (state.selectedShapeIndices && state.selectedShapeIndices.length > 0))) {
-                    // Don't delete if focusing on text input or overlay
+                if (!modal.classList.contains('hidden') && hasSelection()) {
                     const tag = document.activeElement.tagName;
                     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !isTextEditing) {
                         e.preventDefault();
                         pushHistory();
-
-                        // Delete all selected
-                        // Use Set to ensure uniqueness just in case, though array logic handles it
-                        let toDelete = [];
-                        if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
-                            toDelete = [...state.selectedShapeIndices];
-                        } else if (state.selectedShapeIndex !== -1) {
-                            toDelete = [state.selectedShapeIndex];
-                        }
-
-                        // Sort descending to splice correctly
-                        toDelete.sort((a, b) => b - a);
-                        // Remove duplicates if any (e.g. if indices had dups)
-                        toDelete = [...new Set(toDelete)];
-
-                        toDelete.forEach(ind => {
-                            if (ind >= 0 && ind < state.shapes.length) state.shapes.splice(ind, 1);
-                        });
-
-                        state.selectedShapeIndex = -1;
-                        state.selectedShapeIndices = [];
+                        const idsToDelete = new Set(state.selectedIds);
+                        const _container = getActiveContainer();
+                        const _activeG = getActiveGroup();
+                        const filtered = _container.filter(n => !idsToDelete.has(n.id));
+                        if (_activeG) _activeG.children = filtered;
+                        else state.shapes = filtered;
+                        // Collapse any now-degenerate groups (0 or 1 child) up the tree.
+                        cleanupDegenerateGroups(state.shapes);
+                        validateActiveGroupPath();
+                        setSelectedIds([]);
                         redrawCanvas();
                     }
                 }
@@ -7736,7 +8465,7 @@
 
             // Keyboard Movement (Arrow Keys)
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                if (!modal.classList.contains('hidden') && (state.selectedShapeIndex !== -1 || (state.selectedShapeIndices && state.selectedShapeIndices.length > 0))) {
+                if (!modal.classList.contains('hidden') && hasSelection()) {
                     const tag = document.activeElement.tagName;
                     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !isTextEditing) {
                         e.preventDefault();
@@ -7751,30 +8480,29 @@
                         if (e.key === 'ArrowLeft') dx = -step;
                         if (e.key === 'ArrowRight') dx = step;
 
-                        const targets = (state.selectedShapeIndices && state.selectedShapeIndices.length > 0)
-                            ? state.selectedShapeIndices
-                            : [state.selectedShapeIndex];
-
-                        targets.forEach(idx => {
-                            const s = state.shapes[idx];
-                            if (s) {
-                                s.x += dx;
-                                s.y += dy;
-                                if (s.x2 !== undefined) {
-                                    s.x2 += dx;
-                                    s.y2 += dy;
-                                }
-                                // Freehand: move all points
-                                if (s.type === 'freehand' && s.points) {
-                                    s.points.forEach(p => { p.x += dx; p.y += dy; });
-                                }
-
-                                // Update line connections if this shape is moved
-                                if (s.type === 'rect' || s.type === 'circle') {
-                                    updateConnectedLines(s);
-                                }
+                        const moveLeaf = (s) => {
+                            s.x += dx;
+                            s.y += dy;
+                            if (s.x2 !== undefined) {
+                                s.x2 += dx;
+                                s.y2 += dy;
                             }
-                        });
+                            if (s.type === 'freehand' && s.points) {
+                                s.points.forEach(p => { p.x += dx; p.y += dy; });
+                            }
+                            if (s.type === 'rect' || s.type === 'circle') {
+                                updateConnectedLines(s);
+                            }
+                        };
+                        const moveTreePivot = (n) => {
+                            if (isGroup(n)) {
+                                if (n.pivot) { n.pivot.x += dx; n.pivot.y += dy; }
+                                n.children.forEach(moveTreePivot);
+                            } else {
+                                moveLeaf(n);
+                            }
+                        };
+                        getSelectedNodes().forEach(moveTreePivot);
                         redrawCanvas();
                     }
                 }
@@ -7797,7 +8525,7 @@
             '7': 'elbow-connector',
             '8': 'freehand',
             '9': 'stamp',
-            '0': 'marquee'
+            '0': 'textbox'
         };
 
         // Prevent default on keydown for number shortcuts
@@ -7827,6 +8555,12 @@
 
             const tool = shapeToolShortcuts[e.key];
             if (tool) {
+                // Special handling for textbox: trigger the textbox button click.
+                if (tool === 'textbox') {
+                    document.getElementById('textbox-tool-btn').click();
+                    return;
+                }
+
                 // Special handling for stamp: cycle through stamps if already in stamp mode
                 if (tool === 'stamp' && state.editingTool === 'stamp' && state.stamps.length > 0) {
                     // Cycle to next stamp
@@ -7860,9 +8594,7 @@
 
             if (e.key === 's' || e.key === 'S') {
                 // Only save if no shape is selected (otherwise 's' triggers text editing)
-                const hasSelection = state.selectedShapeIndex !== -1 ||
-                    (state.selectedShapeIndices && state.selectedShapeIndices.length > 0);
-                if (!hasSelection) {
+                if (!hasSelection()) {
                     e.preventDefault();
                     saveImageBtn.click();
                 }
@@ -7919,15 +8651,9 @@
             // Ctrl+C (Copy)
             // Ctrl+C (Copy)
             if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
-                const targets = (state.selectedShapeIndices && state.selectedShapeIndices.length > 0)
-                    ? state.selectedShapeIndices
-                    : (state.selectedShapeIndex !== -1 ? [state.selectedShapeIndex] : []);
-
-                if (targets.length > 0) {
-                    state.clipboardShapes = targets.map(idx => {
-                        const s = state.shapes[idx];
-                        return s ? JSON.parse(JSON.stringify(s)) : null;
-                    }).filter(s => s !== null);
+                const nodes = getSelectedNodes();
+                if (nodes.length > 0) {
+                    state.clipboardShapes = nodes.map(s => JSON.parse(JSON.stringify(s)));
                 }
             }
 
@@ -7936,38 +8662,92 @@
                 if (state.clipboardShapes && state.clipboardShapes.length > 0) {
                     pushHistory();
 
-                    const newIndices = [];
+                    const newIds = [];
                     const offset = 20;
 
-                    state.clipboardShapes.forEach(clipShape => {
-                        const newShape = JSON.parse(JSON.stringify(clipShape));
-                        newShape.id = generateId();
-
-                        if (newShape.type === 'line' || newShape.type === 'arrow') {
-                            newShape.startConnectedTo = null;
-                            newShape.endConnectedTo = null;
+                    // Translate every leaf shape in a node by (dx, dy).
+                    const offsetNode = (node, dx, dy) => {
+                        if (isGroup(node)) {
+                            const recur = (n) => {
+                                if (isGroup(n)) {
+                                    if (n.pivot) { n.pivot.x += dx; n.pivot.y += dy; }
+                                    n.children.forEach(recur);
+                                } else {
+                                    n.x += dx; n.y += dy;
+                                    if (n.x2 !== undefined) { n.x2 += dx; n.y2 += dy; }
+                                    if (n.type === 'freehand' && n.points) n.points.forEach(p => { p.x += dx; p.y += dy; });
+                                }
+                            };
+                            recur(node);
+                        } else {
+                            node.x += dx; node.y += dy;
+                            if (node.x2 !== undefined) { node.x2 += dx; node.y2 += dy; }
+                            if (node.type === 'freehand' && node.points) node.points.forEach(p => { p.x += dx; p.y += dy; });
+                            if (node.type === 'line' || node.type === 'arrow') {
+                                node.startConnectedTo = null;
+                                node.endConnectedTo = null;
+                            }
                         }
-
-                        newShape.x += offset;
-                        newShape.y += offset;
-                        if (newShape.x2 !== undefined) newShape.x2 += offset;
-                        if (newShape.y2 !== undefined) newShape.y2 += offset;
-
-                        state.shapes.push(newShape);
-                        newIndices.push(state.shapes.length - 1);
-
-                        // Update clipboard for cascading paste
-                        clipShape.x += offset;
-                        clipShape.y += offset;
-                        if (clipShape.x2 !== undefined) clipShape.x2 += offset;
-                        if (clipShape.y2 !== undefined) clipShape.y2 += offset;
+                    };
+                    const _container = getActiveContainer();
+                    state.clipboardShapes.forEach(clipShape => {
+                        const newShape = cloneTreeWithNewIds([clipShape])[0];
+                        offsetNode(newShape, offset, offset);
+                        _container.push(newShape);
+                        newIds.push(newShape.id);
+                        offsetNode(clipShape, offset, offset);
                     });
 
-                    state.selectedShapeIndices = newIndices;
-                    state.selectedShapeIndex = newIndices[newIndices.length - 1]; // Main selection is last one?
-
+                    setSelectedIds(newIds);
                     redrawCanvas();
                 }
+            }
+
+            // Ctrl+G (Group) / Ctrl+Shift+G (Ungroup)
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'g' || e.key === 'G')) {
+                e.preventDefault();
+                const container = getActiveContainer();
+                if (e.shiftKey) {
+                    // Ungroup: replace each selected group with its children at the same position.
+                    if (!hasSelection()) return;
+                    const idxs = getSortedSelectedIndices().slice().sort((a, b) => b - a);
+                    if (!idxs.some(i => isGroup(container[i]))) return;
+                    pushHistory();
+                    const releasedIds = [];
+                    idxs.forEach(i => {
+                        const node = container[i];
+                        if (!isGroup(node)) return;
+                        if (node.rotation) {
+                            const p = getGroupPivot(node);
+                            node.children.forEach(c => bakeRotationIntoNode(c, node.rotation, p.x, p.y));
+                        }
+                        const kids = node.children;
+                        container.splice(i, 1, ...kids);
+                        kids.forEach(k => releasedIds.push(k.id));
+                    });
+                    setSelectedIds(releasedIds);
+                    redrawCanvas();
+                } else {
+                    // Group: wrap selected nodes in a new group at the lowest selected index.
+                    if (state.selectedIds.length < 2) return;
+                    const idxsAsc = getSortedSelectedIndices();
+                    const insertAt = idxsAsc[0];
+                    pushHistory();
+                    const collected = [];
+                    for (let i = idxsAsc.length - 1; i >= 0; i--) {
+                        const ind = idxsAsc[i];
+                        collected.unshift(container.splice(ind, 1)[0]);
+                    }
+                    const groupNode = { type: 'group', id: generateId(), children: collected };
+                    // Freeze the rotation pivot at the group's initial bbox center so
+                    // later rotations don't wobble as individual children are edited.
+                    const _pb = getGroupBounds(groupNode);
+                    if (_pb) groupNode.pivot = { x: (_pb.minX + _pb.maxX) / 2, y: (_pb.minY + _pb.maxY) / 2 };
+                    container.splice(insertAt, 0, groupNode);
+                    setSelectedIds([groupNode.id]);
+                    redrawCanvas();
+                }
+                return;
             }
 
             // Duplicate Delete logic removed
@@ -7977,8 +8757,12 @@
         // Deselect shapes when clicking on background area (outside canvas)
         modalBody.addEventListener('click', (e) => {
             if (e.target === modalBody) {
-                state.selectedShapeIndex = -1;
-                state.selectedShapeIndices = [];
+                // Clicking outside the canvas exits isolation one level if active, else deselects.
+                if (state.activeGroupPath.length > 0) {
+                    exitGroupOneLevel();
+                } else {
+                    setSelectedIds([]);
+                }
                 syncUIToSelection();
                 redrawCanvas();
             }
@@ -7991,13 +8775,9 @@
             state.settings[key] = val;
             saveSettings();
 
-            if (state.selectedShapeIndices && state.selectedShapeIndices.length > 0) {
-                state.selectedShapeIndices.forEach(ind => {
-                    if (state.shapes[ind]) state.shapes[ind][key] = val;
-                });
-                redrawCanvas();
-            } else if (state.selectedShapeIndex !== -1) {
-                state.shapes[state.selectedShapeIndex][key] = val;
+            const nodes = getSelectedNodes();
+            if (nodes.length > 0) {
+                nodes.forEach(s => { s[key] = val; });
                 redrawCanvas();
             }
             return val;
@@ -8007,6 +8787,83 @@
         lwUp.addEventListener('click', () => { lineWidthInput.value = updateSettings('lineWidth', parseInt(lineWidthInput.value) + 3); });
         lineWidthInput.addEventListener('change', () => { lineWidthInput.value = updateSettings('lineWidth', lineWidthInput.value); });
 
+        // Stroke dash (line style) dropdown selector
+        const strokeDashIcon = document.getElementById('stroke-dash-icon');
+        const strokeDashPopup = document.getElementById('stroke-dash-popup');
+        const strokeDashCaret = document.getElementById('stroke-dash-caret');
+        const strokeDashMainBtn = document.getElementById('stroke-dash-btn');
+        const strokeDashOptions = strokeDashPopup.querySelectorAll('.arrow-mode-option');
+        function refreshStrokeDashButtons(val) {
+            const dash = val || 'solid';
+            // Update the icon by setting attributes in-place (don't replace the element).
+            if (dash === 'solid') {
+                strokeDashIcon.setAttribute('stroke-linecap', 'round');
+                strokeDashIcon.removeAttribute('stroke-dasharray');
+            } else if (dash === 'dashed') {
+                strokeDashIcon.setAttribute('stroke-linecap', 'round');
+                strokeDashIcon.setAttribute('stroke-dasharray', '4,3');
+            } else if (dash === 'dotted') {
+                strokeDashIcon.setAttribute('stroke-linecap', 'round');
+                strokeDashIcon.setAttribute('stroke-dasharray', '0.1,4');
+            }
+            strokeDashOptions.forEach(o => {
+                if (o.dataset.dash === dash) o.classList.add('active');
+                else o.classList.remove('active');
+            });
+        }
+        function applyStrokeDashValue(val) {
+            state.settings.strokeDash = val;
+            saveSettings();
+            refreshStrokeDashButtons(val);
+            const nodes = getSelectedNodes();
+            if (nodes.length > 0) {
+                pushHistory();
+                const apply = (n) => {
+                    if (isGroup(n)) n.children.forEach(apply);
+                    else n.strokeDash = val;
+                };
+                nodes.forEach(apply);
+                redrawCanvas();
+            }
+        }
+        const openStrokeDashPopup = (e) => {
+            e.stopPropagation();
+            const wasOpen = strokeDashPopup.classList.contains('show');
+            closeAllPopups();
+            if (!wasOpen) strokeDashPopup.classList.add('show');
+        };
+        strokeDashMainBtn.addEventListener('click', openStrokeDashPopup);
+        strokeDashCaret.addEventListener('click', openStrokeDashPopup);
+        strokeDashOptions.forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                applyStrokeDashValue(opt.dataset.dash);
+                strokeDashPopup.classList.remove('show');
+            });
+        });
+
+        // Text Box button: temporarily overrides settings to transparent stroke/fill + black text,
+        // switches to rect tool, and restores original settings after the shape is placed.
+        document.getElementById('textbox-tool-btn').addEventListener('click', () => {
+            state._savedSettingsForTextbox = JSON.parse(JSON.stringify(state.settings));
+            state.settings.strokeTransparent = true;
+            state.settings.fillTransparent = true;
+            state.settings.textColor = '#000000';
+            state.settings.textTransparent = false;
+            state.settings.textOpacity = 1;
+            state.settings.strokeDash = 'solid';
+            saveSettings();
+            updatePreviewIcon('stroke', state.settings.strokeColor, true, state.settings.strokeOpacity);
+            updatePreviewIcon('fill', state.settings.fillColor, true, state.settings.fillOpacity);
+            updatePreviewIcon('text', '#000000', false, 1);
+            refreshStrokeDashButtons('solid');
+            state.editingTool = 'rect';
+            toolBtns.forEach(b => b.classList.remove('active'));
+            const rectBtn = document.querySelector('[data-tool="rect"]');
+            if (rectBtn) rectBtn.classList.add('active');
+            redrawCanvas();
+        });
+
         fsDown.addEventListener('click', () => { fontSizeInput.value = updateSettings('fontSize', parseInt(fontSizeInput.value) - 5); });
         fsUp.addEventListener('click', () => { fontSizeInput.value = updateSettings('fontSize', parseInt(fontSizeInput.value) + 5); });
         fontSizeInput.addEventListener('change', () => { fontSizeInput.value = updateSettings('fontSize', fontSizeInput.value); });
@@ -8015,14 +8872,12 @@
         function resizeShapeByValue(dimension, val) {
             val = parseInt(val);
             if (isNaN(val) || val < 1) val = 1;
-            var indices = (state.selectedShapeIndices && state.selectedShapeIndices.length > 1)
-                ? state.selectedShapeIndices
-                : (state.selectedShapeIndex !== -1 ? [state.selectedShapeIndex] : []);
-            if (indices.length === 0) return val;
-            indices.forEach(function(idx) {
-                var s = state.shapes[idx];
-                if (!s) return;
+            const nodes = getSelectedNodes();
+            if (nodes.length === 0) return val;
+            nodes.forEach(function(s) {
+                if (isGroup(s)) return; // group resize via this input is not supported
                 var bounds = getShapeBounds(s);
+                if (!bounds) return;
                 var cx = bounds.x + bounds.width / 2;
                 var cy = bounds.y + bounds.height / 2;
                 if (dimension === 'width') {
@@ -8219,6 +9074,13 @@
 
             createImageCancelBtn.addEventListener('click', () => {
                 createImageModal.classList.add('hidden');
+                const rescaleRow = document.getElementById('create-image-rescale-row');
+                if (rescaleRow) rescaleRow.style.display = 'none';
+                // If we were in replace mode, return to the change-image modal.
+                if (state._createImageMode === 'replace') {
+                    state._createImageMode = null;
+                    document.getElementById('change-image-modal').classList.remove('hidden');
+                }
             });
 
             createImageConfirmBtn.addEventListener('click', () => {
@@ -8233,6 +9095,18 @@
                 tmpCtx.fillStyle = selectedColor;
                 tmpCtx.fillRect(0, 0, w, h);
                 const base64 = tmpCanvas.toDataURL('image/png');
+
+                // Replace-mode: replace the currently-edited image and keep shapes (rescaled or not).
+                if (state._createImageMode === 'replace') {
+                    state._createImageMode = null;
+                    createImageModal.classList.add('hidden');
+                    const rescaleChk = document.getElementById('create-image-rescale-chk');
+                    const rescale = rescaleChk ? rescaleChk.checked : true;
+                    const rescaleRow = document.getElementById('create-image-rescale-row');
+                    if (rescaleRow) rescaleRow.style.display = 'none';
+                    replaceImageKeepingShapes(base64, { rescale });
+                    return;
+                }
 
                 // Store as new image
                 const id = "img_" + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
@@ -8256,7 +9130,7 @@
                 state.shapes = [];
                 state.history = [];
                 state.redoHistory = [];
-                state.selectedShapeIndex = -1;
+                setSelectedIds([]);
 
                 originalImage = new Image();
                 originalImage.onload = () => {
@@ -8310,7 +9184,7 @@
                 }
                 state.history = [];
                 state.redoHistory = [];
-                state.selectedShapeIndex = -1;
+                setSelectedIds([]);
 
                 originalImage = new Image();
 
@@ -8411,12 +9285,22 @@
 
         changeImageConfirmBtn.addEventListener('click', () => {
             if (pendingImageBase64) {
-                replaceImageKeepingShapes(pendingImageBase64);
+                const rescale = document.getElementById('change-image-rescale-chk').checked;
+                replaceImageKeepingShapes(pendingImageBase64, { rescale });
             }
         });
 
         changeImageFileBtn.addEventListener('click', () => {
             changeImageFileInput.click();
+        });
+
+        // 新規作成: hand off to the create-image modal in replace mode.
+        document.getElementById('change-image-create-btn').addEventListener('click', () => {
+            state._createImageMode = 'replace';
+            changeImageModal.classList.add('hidden');
+            document.getElementById('create-image-modal').classList.remove('hidden');
+            const rescaleRow = document.getElementById('create-image-rescale-row');
+            if (rescaleRow) rescaleRow.style.display = 'flex';
         });
 
         changeImageFileInput.addEventListener('change', (e) => {
@@ -8452,8 +9336,9 @@
             }
         });
 
-        function replaceImageKeepingShapes(newBase64) {
+        function replaceImageKeepingShapes(newBase64, options) {
             if (!state.currentImageId) return;
+            const rescale = !options || options.rescale !== false; // default: true
 
             const oldWidth = originalImage.width;
             const oldHeight = originalImage.height;
@@ -8464,36 +9349,44 @@
                 const newWidth = tempImg.width;
                 const newHeight = tempImg.height;
 
-                // Rescale shapes to fit new image dimensions
-                const scaleX = newWidth / oldWidth;
-                const scaleY = newHeight / oldHeight;
+                const scaleX = rescale ? (newWidth / oldWidth) : 1;
+                const scaleY = rescale ? (newHeight / oldHeight) : 1;
 
-                state.shapes.forEach(shape => {
-                    // Scale main coordinates
-                    if (shape.x !== undefined) shape.x *= scaleX;
-                    if (shape.y !== undefined) shape.y *= scaleY;
-                    if (shape.x2 !== undefined) shape.x2 *= scaleX;
-                    if (shape.y2 !== undefined) shape.y2 *= scaleY;
-
-                    // Scale balloon tail
-                    if (shape.tailX !== undefined) shape.tailX *= scaleX;
-                    if (shape.tailY !== undefined) shape.tailY *= scaleY;
-
-                    // Scale font size proportionally (use average scale)
-                    if (shape.fontSize !== undefined) {
-                        const avgScale = (scaleX + scaleY) / 2;
-                        shape.fontSize = Math.max(8, Math.round(shape.fontSize * avgScale));
+                const scaleLeaf = (shape) => {
+                    if (rescale) {
+                        if (shape.x !== undefined) shape.x *= scaleX;
+                        if (shape.y !== undefined) shape.y *= scaleY;
+                        if (shape.x2 !== undefined) shape.x2 *= scaleX;
+                        if (shape.y2 !== undefined) shape.y2 *= scaleY;
+                        if (shape.tailX !== undefined) shape.tailX *= scaleX;
+                        if (shape.tailY !== undefined) shape.tailY *= scaleY;
+                        if (shape.fontSize !== undefined) {
+                            const avgScale = (scaleX + scaleY) / 2;
+                            shape.fontSize = Math.max(8, Math.round(shape.fontSize * avgScale));
+                        }
+                        if (shape.cornerRadius !== undefined) {
+                            const avgScale = (scaleX + scaleY) / 2;
+                            shape.cornerRadius = Math.max(0, shape.cornerRadius * avgScale);
+                        }
+                        if (shape.type === 'freehand' && shape.points) {
+                            shape.points.forEach(p => { p.x *= scaleX; p.y *= scaleY; });
+                        }
                     }
-
-                    // Scale corner radius
-                    if (shape.cornerRadius !== undefined) {
-                        const avgScale = (scaleX + scaleY) / 2;
-                        shape.cornerRadius = Math.max(0, shape.cornerRadius * avgScale);
-                    }
-
-                    // Clamp shapes to stay within new image bounds
                     clampShapeToBounds(shape, newWidth, newHeight);
-                });
+                };
+                // Scale group pivots along with leaves.
+                const scaleTree = (n) => {
+                    if (isGroup(n)) {
+                        if (rescale && n.pivot) {
+                            n.pivot.x *= scaleX;
+                            n.pivot.y *= scaleY;
+                        }
+                        n.children.forEach(scaleTree);
+                    } else {
+                        scaleLeaf(n);
+                    }
+                };
+                state.shapes.forEach(scaleTree);
 
                 // Update both images
                 state.images.set(state.currentImageId, newBase64);
@@ -8709,8 +9602,7 @@
                     fillColor: 'transparent',
                     fillTransparent: true
                 });
-                state.selectedShapeIndex = state.shapes.length - 1;
-                state.selectedShapeIndices = [state.selectedShapeIndex];
+                setSelectedIds([state.shapes[state.shapes.length - 1].id]);
                 state.editingTool = 'select';
                 toolBtns.forEach(b => b.classList.remove('active'));
                 redrawCanvas();
@@ -8776,12 +9668,11 @@
             }
         });
 
-        function closeModal() { modal.classList.add('hidden'); }
+        function closeModal() { exitAllGroups(); modal.classList.add('hidden'); }
         cancelEditBtn.addEventListener('click', closeModal);
 
         saveImageBtn.addEventListener('click', () => {
-            state.selectedShapeIndex = -1;
-            state.selectedShapeIndices = [];
+            setSelectedIds([]);
             redrawCanvas();
             const newBase64 = canvas.toDataURL('image/jpeg', 0.8);
             if (state.currentImageId) {
@@ -9139,6 +10030,24 @@
             const { newMap: expImages } = await processImages(filteredImages);
             const { newMap: expOriginals, scales: originalScales } = await processImages(filteredOriginals);
 
+            // Recursively scale a node tree (groups recurse into children, leaves scale coords).
+            const scaleNode = (node, scale) => {
+                if (isGroup(node)) {
+                    return { ...node, children: node.children.map(c => scaleNode(c, scale)) };
+                }
+                const ns = { ...node };
+                ns.x *= scale; ns.y *= scale;
+                if (ns.width) ns.width *= scale;
+                if (ns.height) ns.height *= scale;
+                if (ns.x2 !== undefined) ns.x2 *= scale;
+                if (ns.y2 !== undefined) ns.y2 *= scale;
+                if (ns.fontSize) ns.fontSize *= scale;
+                if (ns.lineWidth) ns.lineWidth *= scale;
+                if (ns.type === 'freehand' && Array.isArray(ns.points)) {
+                    ns.points = ns.points.map(p => ({ x: p.x * scale, y: p.y * scale }));
+                }
+                return ns;
+            };
             // Process Shapes with Scales
             const expShapes = {};
             for (const [id, shapes] of filteredShapes.entries()) {
@@ -9146,18 +10055,7 @@
                 if (scale === 1) {
                     expShapes[id] = shapes;
                 } else {
-                    expShapes[id] = shapes.map(s => {
-                        const ns = { ...s };
-                        ns.x *= scale;
-                        ns.y *= scale;
-                        if (ns.width) ns.width *= scale;
-                        if (ns.height) ns.height *= scale;
-                        if (ns.x2 !== undefined) ns.x2 *= scale;
-                        if (ns.y2 !== undefined) ns.y2 *= scale;
-                        if (ns.fontSize) ns.fontSize *= scale;
-                        if (ns.lineWidth) ns.lineWidth *= scale;
-                        return ns;
-                    });
+                    expShapes[id] = shapes.map(s => scaleNode(s, scale));
                 }
             }
 
@@ -9736,17 +10634,24 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                 if (scale === 1) {
                     expShapes[id] = shapes;
                 } else {
-                    expShapes[id] = shapes.map(s => {
-                        const ns = { ...s };
-                        ns.x *= scale; ns.y *= scale;
-                        if (ns.width) ns.width *= scale;
-                        if (ns.height) ns.height *= scale;
-                        if (ns.x2 !== undefined) ns.x2 *= scale;
-                        if (ns.y2 !== undefined) ns.y2 *= scale;
-                        if (ns.fontSize) ns.fontSize *= scale;
-                        if (ns.lineWidth) ns.lineWidth *= scale;
+                    const scaleNode2 = (node, sc) => {
+                        if (isGroup(node)) {
+                            return { ...node, children: node.children.map(c => scaleNode2(c, sc)) };
+                        }
+                        const ns = { ...node };
+                        ns.x *= sc; ns.y *= sc;
+                        if (ns.width) ns.width *= sc;
+                        if (ns.height) ns.height *= sc;
+                        if (ns.x2 !== undefined) ns.x2 *= sc;
+                        if (ns.y2 !== undefined) ns.y2 *= sc;
+                        if (ns.fontSize) ns.fontSize *= sc;
+                        if (ns.lineWidth) ns.lineWidth *= sc;
+                        if (ns.type === 'freehand' && Array.isArray(ns.points)) {
+                            ns.points = ns.points.map(p => ({ x: p.x * sc, y: p.y * sc }));
+                        }
                         return ns;
-                    });
+                    };
+                    expShapes[id] = shapes.map(s => scaleNode2(s, scale));
                 }
             }
 
@@ -10123,16 +11028,15 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
         // Text Edit Overlay Logic
         const textEditOverlay = document.getElementById('text-edit-overlay');
         let isTextEditing = false;
-        let currentEditingShapeIndex = -1;
+        let currentEditingShapeId = null;
         let hasTextEdited = false; // Track if we've made changes for history
 
         // clickPos: optional {x, y} in canvas coordinate space (before canvasScale)
-        function startTextEditing(index, clickPos) {
-            if (index < 0 || index >= state.shapes.length) return;
-            const shape = state.shapes[index];
-            if (!shape) return;
+        function startTextEditing(shapeId, clickPos) {
+            const shape = findNodeById(state.shapes, shapeId);
+            if (!shape || isGroup(shape)) return;
 
-            currentEditingShapeIndex = index;
+            currentEditingShapeId = shapeId;
             isTextEditing = true;
             hasTextEdited = false;
 
@@ -10171,9 +11075,14 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                 // Logic allows text anywhere in the bounding box
             }
 
-            // Apply Scale
-            const scaledX = x * canvasScale;
-            const scaledY = y * canvasScale;
+            // Convert local-frame position to world (apply ancestor group rotations).
+            const localCx = x + w / 2;
+            const localCy = y + h / 2;
+            const worldCenter = activeLocalPointToWorld(localCx, localCy);
+            const worldX = worldCenter.x - w / 2;
+            const worldY = worldCenter.y - h / 2;
+            const scaledX = worldX * canvasScale;
+            const scaledY = worldY * canvasScale;
             const scaledW = w * canvasScale;
             const scaledH = h * canvasScale;
 
@@ -10221,9 +11130,10 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
             textEditOverlay.value = text;
             textEditOverlay.style.display = 'block';
 
-            // 図形の回転をオーバーレイに反映
-            if (shape.rotation) {
-                var deg = shape.rotation * 180 / Math.PI;
+            // 図形の回転 + 祖先グループの回転を合成してオーバーレイに反映
+            const totalRot = (shape.rotation || 0) + getActiveAncestorRotation();
+            if (totalRot) {
+                const deg = totalRot * 180 / Math.PI;
                 textEditOverlay.style.transformOrigin = '50% 50%';
                 textEditOverlay.style.transform = 'rotate(' + deg + 'deg)';
             } else {
@@ -10342,8 +11252,8 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
 
         // Count visual lines using the same char-by-char wrapping as drawShape
         function getCanvasTextLineCount() {
-            if (currentEditingShapeIndex < 0) return 1;
-            const shape = state.shapes[currentEditingShapeIndex];
+            if (!currentEditingShapeId) return 1;
+            const shape = findNodeById(state.shapes, currentEditingShapeId);
             if (!shape) return 1;
 
             const text = textEditOverlay.value || '';
@@ -10427,8 +11337,8 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
             isTextEditing = false;
             textEditOverlay.style.display = 'none';
             textEditOverlay.style.transform = '';
-            if (currentEditingShapeIndex !== -1 && state.shapes[currentEditingShapeIndex]) {
-                const shape = state.shapes[currentEditingShapeIndex];
+            const shape = currentEditingShapeId ? findNodeById(state.shapes, currentEditingShapeId) : null;
+            if (shape) {
                 delete shape._editing;
                 const text = textEditOverlay.value;
                 if (shape.text !== text) {
@@ -10436,32 +11346,28 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                     shape.text = text;
                 }
             }
-            currentEditingShapeIndex = -1;
+            currentEditingShapeId = null;
             // Deselect shape unless keepSelection is true (e.g., Escape key)
             if (!keepSelection) {
-                state.selectedShapeIndex = -1;
-                state.selectedShapeIndices = [];
+                setSelectedIds([]);
             }
             redrawCanvas();
         }
 
         canvas.addEventListener('dblclick', (e) => {
             const pos = getMousePos(e);
-            // Find shape
-            let found = -1;
-            for (let i = state.shapes.length - 1; i >= 0; i--) {
-                if (hitTest(state.shapes[i], pos.x, pos.y)) {
-                    found = i;
+            // Find leaf shape at click; groups are entered via two single clicks instead.
+            const _container = getActiveContainer();
+            let foundId = null;
+            for (let i = _container.length - 1; i >= 0; i--) {
+                if (hitTest(_container[i], pos.x, pos.y)) {
+                    foundId = _container[i].id;
                     break;
                 }
             }
-
-            if (found !== -1) {
-                startTextEditing(found, pos);
-            } else {
-                // Optionally create new text on double click empty space?
-                // Let's stick to user request: "edit text intuitively"
-            }
+            if (!foundId) return;
+            const node = findNodeById(state.shapes, foundId);
+            if (node && !isGroup(node)) startTextEditing(foundId, pos);
         });
 
         textEditOverlay.addEventListener('blur', endTextEditing);
@@ -10477,15 +11383,17 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
         window.addEventListener('keydown', (e) => {
             // Ensure modal is open and we have a selected shape
             if (modal.classList.contains('hidden')) return;
-            if (state.selectedShapeIndex === -1) return;
+            const _primaryStartId = getPrimarySelectedId();
+            if (!_primaryStartId) return;
+            const _primaryNode = findNodeById(state.shapes, _primaryStartId);
+            if (!_primaryNode || isGroup(_primaryNode)) return;
             if (isTextEditing) return; // Already editing
             if (e.ctrlKey || e.metaKey || e.altKey) return; // Ignore shortcuts
             if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
 
             // Check for printable characters (length 1)
             if (e.key.length === 1) {
-                startTextEditing(state.selectedShapeIndex);
-                // Manually trigger input update logic
+                startTextEditing(_primaryStartId);
                 if (!hasTextEdited) {
                     pushHistory();
                     hasTextEdited = true;
@@ -10494,9 +11402,9 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                 textEditOverlay.value += e.key;
                 e.preventDefault();
 
-                // Update shape immediately
-                if (currentEditingShapeIndex !== -1) {
-                    state.shapes[currentEditingShapeIndex].text = textEditOverlay.value;
+                const editingShape = currentEditingShapeId ? findNodeById(state.shapes, currentEditingShapeId) : null;
+                if (editingShape) {
+                    editingShape.text = textEditOverlay.value;
                     redrawCanvas();
                 }
             }
@@ -10504,18 +11412,14 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
 
         // Real-time update
         textEditOverlay.addEventListener('input', () => {
-            if (currentEditingShapeIndex !== -1) {
-                // Check if this is the first edit action since start
+            const editingShape = currentEditingShapeId ? findNodeById(state.shapes, currentEditingShapeId) : null;
+            if (editingShape) {
                 if (!hasTextEdited) {
                     pushHistory();
                     hasTextEdited = true;
                 }
-
-                const val = textEditOverlay.value;
-                state.shapes[currentEditingShapeIndex].text = val;
-
+                editingShape.text = textEditOverlay.value;
                 updateOverlayVerticalAlign();
-
                 redrawCanvas();
             }
         });
@@ -10530,8 +11434,8 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                 canvas.style.height = Math.floor(canvas.height * canvasScale) + 'px';
 
                 // If editing, update overlay position
-                if (isTextEditing && currentEditingShapeIndex !== -1) {
-                    startTextEditing(currentEditingShapeIndex); // Re-calc pos
+                if (isTextEditing && currentEditingShapeId) {
+                    startTextEditing(currentEditingShapeId); // Re-calc pos
                 }
             }
             canvasZoomVal.textContent = Math.round(canvasScale * 100) + '%';
@@ -10602,7 +11506,10 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                 const strokeEl = document.createElement('div');
                 strokeEl.className = 'preset-indicator-stroke';
                 strokeEl.style.borderColor = style.strokeTransparent ? 'transparent' : style.strokeColor;
-                strokeEl.style.borderWidth = Math.min(Math.max(style.lineWidth / 2, 1), 4) + 'px'; // Scale a bit
+                strokeEl.style.borderWidth = Math.min(Math.max(style.lineWidth / 2, 1), 4) + 'px';
+                if (style.strokeDash === 'dashed') strokeEl.style.borderStyle = 'dashed';
+                else if (style.strokeDash === 'dotted') strokeEl.style.borderStyle = 'dotted';
+                else strokeEl.style.borderStyle = 'solid';
 
                 // Fill Circle
                 const fillEl = document.createElement('div');
@@ -10680,26 +11587,26 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
             state.settings.fillOpacity = style.fillOpacity;
             state.settings.textOpacity = style.textOpacity;
             state.settings.arrowMode = style.arrowMode;
+            state.settings.strokeDash = style.strokeDash;
             updatePreviewIcon('stroke', style.strokeColor, style.strokeTransparent, state.settings.strokeOpacity);
             updatePreviewIcon('fill', style.fillColor, style.fillTransparent, state.settings.fillOpacity);
             updatePreviewIcon('text', style.textColor, style.textTransparent, state.settings.textOpacity);
             lineWidthInput.value = style.lineWidth;
             fontSizeInput.value = style.fontSize;
+            if (typeof refreshStrokeDashButtons === 'function') {
+                refreshStrokeDashButtons(state.settings.strokeDash);
+            }
             saveSettings();
 
             // Apply to Selected Shapes if any
-            const indicesToApply = state.selectedShapeIndices.length > 0
-                ? state.selectedShapeIndices
-                : (state.selectedShapeIndex !== -1 ? [state.selectedShapeIndex] : []);
-
-            if (indicesToApply.length > 0) {
+            const nodes = getSelectedNodes();
+            if (nodes.length > 0) {
                 pushHistory(); // Undo point
-                indicesToApply.forEach(idx => {
-                    const s = state.shapes[idx];
-                    if (!s) return;
+                nodes.forEach(s => {
                     s.strokeColor = style.strokeColor;
                     s.strokeTransparent = style.strokeTransparent;
                     s.strokeOpacity = style.strokeOpacity;
+                    s.strokeDash = style.strokeDash;
                     s.fillColor = style.fillColor;
                     s.fillTransparent = style.fillTransparent;
                     s.fillOpacity = style.fillOpacity;
@@ -10723,6 +11630,7 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                 strokeColor: state.settings.strokeColor,
                 strokeTransparent: state.settings.strokeTransparent,
                 strokeOpacity: state.settings.strokeOpacity,
+                strokeDash: state.settings.strokeDash,
                 fillColor: state.settings.fillColor,
                 fillTransparent: state.settings.fillTransparent,
                 fillOpacity: state.settings.fillOpacity,
@@ -10746,10 +11654,11 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
             if (vAlign) state.settings.verticalAlign = vAlign;
             saveSettings();
 
-            if (state.selectedShapeIndex !== -1) {
+            const s = getPrimarySelectedNode();
+            if (s) {
                 pushHistory();
-                if (hAlign) state.shapes[state.selectedShapeIndex].textAlign = hAlign;
-                if (vAlign) state.shapes[state.selectedShapeIndex].verticalAlign = vAlign;
+                if (hAlign) s.textAlign = hAlign;
+                if (vAlign) s.verticalAlign = vAlign;
                 redrawCanvas();
             }
         }
@@ -10766,8 +11675,8 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
         const shapeAlignGroup = document.getElementById('shape-align-group');
 
         function getSelectedShapes() {
-            if (state.selectedShapeIndices && state.selectedShapeIndices.length > 1) {
-                return state.selectedShapeIndices.map(i => ({ index: i, shape: state.shapes[i] })).filter(s => s.shape);
+            if (state.selectedIds.length > 1) {
+                return getSelectedNodes().map(node => ({ shape: node }));
             }
             return [];
         }
@@ -10784,10 +11693,18 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
         };
 
         function moveShape(shape, dx, dy) {
+            if (isGroup(shape)) {
+                if (shape.pivot) { shape.pivot.x += dx; shape.pivot.y += dy; }
+                shape.children.forEach((c) => moveShape(c, dx, dy));
+                return;
+            }
             shape.x += dx;
             shape.y += dy;
             if (shape.x2 !== undefined) shape.x2 += dx;
             if (shape.y2 !== undefined) shape.y2 += dy;
+            if (shape.type === 'freehand' && shape.points) {
+                shape.points.forEach(p => { p.x += dx; p.y += dy; });
+            }
             // Update connected lines/arrows
             updateConnectedLines(shape);
         }
@@ -10970,6 +11887,7 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
                     y2: pos.y + size / 2,
                     strokeColor: state.settings.strokeColor,
                     strokeTransparent: state.settings.strokeTransparent,
+                    strokeDash: state.settings.strokeDash,
                     fillColor: state.settings.fillColor,
                     fillTransparent: state.settings.fillTransparent,
                     lineWidth: state.settings.lineWidth,
