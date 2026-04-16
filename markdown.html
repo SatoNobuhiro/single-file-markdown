@@ -1276,8 +1276,8 @@
         }
 
         .svg-icon {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             fill: currentColor;
         }
 
@@ -1500,21 +1500,21 @@
         }
 
         .editor-toolbar {
-            padding: 0.5rem;
+            padding: 0.3rem 0.4rem;
             background-color: var(--surface-color);
             border-bottom: 1px solid var(--border-color);
             display: flex;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 0.4rem;
             align-items: center;
         }
 
         .tool-group {
             display: flex;
-            gap: 0.25rem;
+            gap: 0.15rem;
             align-items: center;
             border-right: 1px solid var(--border-color);
-            padding-right: 0.75rem;
+            padding-right: 0.4rem;
         }
 
         .tool-group:last-child {
@@ -1534,16 +1534,14 @@
         .color-btn {
             display: flex;
             align-items: center;
-            gap: 2px;
-            /* Reduced gap */
-            padding: 0.2rem 0.3rem;
+            gap: 1px;
+            padding: 0.15rem 0.2rem;
             border: 1px solid var(--border-color);
             border-radius: 4px;
             cursor: pointer;
             background-color: var(--bg-color);
             width: auto;
-            /* Auto width */
-            min-width: 42px;
+            min-width: 36px;
             position: relative;
         }
 
@@ -1567,7 +1565,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0.2rem 0.3rem;
+            padding: 0.15rem 0.2rem;
             border: 1px solid var(--border-color);
             border-top-left-radius: 0;
             border-bottom-left-radius: 0;
@@ -1770,9 +1768,9 @@
         .zoom-btn {
             background: none;
             border: none;
-            padding: 0.4rem 0.3rem;
+            padding: 0.3rem 0.25rem;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
             line-height: 1;
             color: var(--text-color);
             display: flex;
@@ -2504,10 +2502,10 @@
                     </div>
                     <!-- Text Box (transparent rect with black text) -->
                     <button class="icon-btn" id="textbox-tool-btn" title="テキストボックス (0)">
-                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <rect x="2" y="4" width="20" height="16" rx="1" stroke-dasharray="2,2" fill="none"/>
-                            <line x1="8" y1="8" x2="16" y2="8" stroke-width="2"/>
-                            <line x1="12" y1="8" x2="12" y2="18" stroke-width="2"/>
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="1.5" y="3.5" width="19" height="14.8" stroke-dasharray="2 2" fill="none"/>
+                            <line x1="8" y1="7" x2="14" y2="7" stroke-width="2"/>
+                            <line x1="11" y1="7" x2="11" y2="16" stroke-width="2"/>
                         </svg>
                     </button>
                     <!-- Marquee (Rectangle Select) Tool -->
@@ -2544,13 +2542,13 @@
                             </svg>
                         </div>
                     </div>
-                    <div style="width: 5px;"></div>
+                    <div style="width: 3px;"></div>
                     <div class="zoom-control">
                         <button class="zoom-btn" id="stroke-width-down">-</button>
                         <input type="text" class="zoom-input" id="stroke-width-input" value="3">
                         <button class="zoom-btn" id="stroke-width-up">+</button>
                     </div>
-                    <div style="width: 5px;"></div>
+                    <div style="width: 3px;"></div>
                     <!-- Stroke dash (line style) selector: main button + caret dropdown -->
                     <div class="color-btn-group">
                         <div class="color-btn" id="stroke-dash-btn" title="線の種類">
@@ -2635,14 +2633,14 @@
                         </div>
                     </div>
                     <!-- Merged Font Size -->
-                    <div style="width: 5px;"></div>
+                    <div style="width: 3px;"></div>
                     <div class="zoom-control">
                         <button class="zoom-btn" id="font-size-down">-</button>
                         <input type="text" class="zoom-input" id="font-size-input" value="16">
                         <button class="zoom-btn" id="font-size-up">+</button>
                     </div>
                     <!-- Text Alignment -->
-                    <div style="width: 5px;"></div>
+                    <div style="width: 3px;"></div>
                     <div style="display: flex; flex-direction: column; gap: 4px;">
                         <div style="display: flex; gap: 2px;">
                             <button class="icon-btn" id="align-left" title="左寄せ"
@@ -2691,19 +2689,27 @@
                 <div class="tool-group" id="shape-size-group" style="display: none;">
                     <div style="display: flex; flex-direction: column; gap: 1px;">
                         <div style="display: flex; align-items: center; gap: 3px; height: 20px;">
-                            <svg viewBox="0 0 20 20" style="width: 14px; height: 14px; flex-shrink: 0;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 4v12M18 4v12M4 10h12M8 6l-4 4 4 4M12 6l4 4-4 4"/>
-                            </svg>
+                            <span style="font-size: 10px; color: var(--secondary-text); width: 12px; text-align: center; flex-shrink: 0;">W</span>
                             <div class="zoom-control" style="height: 18px;">
                                 <input type="text" class="zoom-input" id="shape-width-input" value="" style="width: 40px; padding: 0; height: 16px; font-size: 11px;">
                             </div>
+                            <span style="font-size: 10px; color: var(--secondary-text); width: 12px; text-align: center; flex-shrink: 0;">X</span>
+                            <div class="zoom-control" style="height: 18px;">
+                                <input type="text" class="zoom-input" id="shape-x-input" value="" style="width: 40px; padding: 0; height: 16px; font-size: 11px;">
+                            </div>
+                            <span style="font-size: 10px; color: var(--secondary-text); width: 12px; text-align: center; flex-shrink: 0;">∠</span>
+                            <div class="zoom-control" style="height: 18px;">
+                                <input type="text" class="zoom-input" id="shape-angle-input" value="" style="width: 36px; padding: 0; height: 16px; font-size: 11px;">
+                            </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 3px; height: 20px;">
-                            <svg viewBox="0 0 20 20" style="width: 14px; height: 14px; flex-shrink: 0;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 2h12M4 18h12M10 4v12M6 8l4-4 4 4M6 12l4 4 4-4"/>
-                            </svg>
+                            <span style="font-size: 10px; color: var(--secondary-text); width: 12px; text-align: center; flex-shrink: 0;">H</span>
                             <div class="zoom-control" style="height: 18px;">
                                 <input type="text" class="zoom-input" id="shape-height-input" value="" style="width: 40px; padding: 0; height: 16px; font-size: 11px;">
+                            </div>
+                            <span style="font-size: 10px; color: var(--secondary-text); width: 12px; text-align: center; flex-shrink: 0;">Y</span>
+                            <div class="zoom-control" style="height: 18px;">
+                                <input type="text" class="zoom-input" id="shape-y-input" value="" style="width: 40px; padding: 0; height: 16px; font-size: 11px;">
                             </div>
                         </div>
                     </div>
@@ -2821,7 +2827,7 @@
 
             <div class="modal-footer">
                 <div style="display:flex; gap:10px;">
-                    <button class="secondary-btn" id="change-image-btn" title="図形を保持したまま画像を変更">画像を変更</button>
+                    <button class="secondary-btn" id="change-image-btn" title="図形を保持したまま背景画像を変更">背景を変更</button>
                     <button class="secondary-btn" id="copy-shapes-btn" title="この画像の図形をコピー">図形コピー</button>
                     <button class="secondary-btn" id="paste-shapes-btn" title="コピーした図形を貼り付け">図形貼付</button>
                     <button class="secondary-btn" id="insert-image-btn" title="画像の上に画像を挿入">画像挿入</button>
@@ -2896,7 +2902,7 @@
     <!-- Change Image Modal -->
     <div id="change-image-modal" class="modal hidden" style="z-index: 10001;">
         <div class="modal-content" style="max-width: 360px; padding: 15px; height: auto;">
-            <h3 style="margin: 0 0 10px 0; font-size: 0.95rem;">画像を変更</h3>
+            <h3 style="margin: 0 0 10px 0; font-size: 0.95rem;">背景を変更</h3>
             <div id="change-image-buttons" style="display: flex; gap: 8px; margin-bottom: 10px;">
                 <button class="secondary-btn" id="change-image-file-btn" style="flex: 1; padding: 6px 10px;">ファイル</button>
                 <input type="file" id="change-image-file-input" accept="image/*" style="display: none;">
@@ -3756,6 +3762,9 @@
         const shapeSizeGroup = document.getElementById('shape-size-group');
         const shapeWidthInput = document.getElementById('shape-width-input');
         const shapeHeightInput = document.getElementById('shape-height-input');
+        const shapeXInput = document.getElementById('shape-x-input');
+        const shapeYInput = document.getElementById('shape-y-input');
+        const shapeAngleInput = document.getElementById('shape-angle-input');
 
         // Color UI Elements
         const strokeBtn = document.getElementById('stroke-color-btn');
@@ -4265,7 +4274,7 @@
                 updatePreviewIcon('text', s.textColor || state.settings.textColor,
                     s.textTransparent != null ? s.textTransparent : state.settings.textTransparent,
                     s.textOpacity);
-                // サイズ表示
+                // サイズ・位置・角度表示
                 const selNodes = getSelectedNodes();
                 if (selNodes.length > 1) {
                     var allW = null, allH = null, wSame = true, hSame = true;
@@ -4278,10 +4287,17 @@
                     });
                     shapeWidthInput.value = wSame ? allW : '';
                     shapeHeightInput.value = hSame ? allH : '';
+                    shapeXInput.value = '';
+                    shapeYInput.value = '';
+                    shapeAngleInput.value = '';
                 } else {
                     var bounds = getShapeBounds(s);
                     shapeWidthInput.value = Math.round(bounds.width);
                     shapeHeightInput.value = Math.round(bounds.height);
+                    shapeXInput.value = Math.round(bounds.x);
+                    shapeYInput.value = Math.round(bounds.y);
+                    var angleDeg = isGroup(s) ? (s.rotation || 0) : (s.rotation || 0);
+                    shapeAngleInput.value = Math.round(angleDeg * 180 / Math.PI);
                 }
                 if (s.type === 'arrow') {
                     state.settings.arrowMode = s.arrowMode;
@@ -5446,42 +5462,33 @@
         }
 
         // Clamp shape position to ensure at least part of it remains visible on canvas
-        function clampShapeToCanvas(shape) {
-            const margin = 5; // Minimum visible portion
+        function clampShapeToCanvas(shape, margin) {
+            margin = margin != null ? margin : 5;
             const cw = canvas.width;
             const ch = canvas.height;
 
-            const minX = Math.min(shape.x, shape.x2 || shape.x);
-            const maxX = Math.max(shape.x, shape.x2 || shape.x);
-            const minY = Math.min(shape.y, shape.y2 || shape.y);
-            const maxY = Math.max(shape.y, shape.y2 || shape.y);
-            const w = maxX - minX;
-            const h = maxY - minY;
+            // Use the visual (rotation-aware) bounding box via getShapeBounds,
+            // which handles rotated shapes, groups, and freehand correctly.
+            const b = getShapeBounds(shape);
+            if (!b) return;
 
             let dx = 0, dy = 0;
 
-            // If shape is completely outside, bring it back
-            if (maxX < margin) {
-                dx = margin - maxX;
-            } else if (minX > cw - margin) {
-                dx = (cw - margin) - minX;
+            // If shape's visual bbox is completely outside, bring it back
+            if (b.x + b.width < margin) {
+                dx = margin - (b.x + b.width);
+            } else if (b.x > cw - margin) {
+                dx = (cw - margin) - b.x;
             }
 
-            if (maxY < margin) {
-                dy = margin - maxY;
-            } else if (minY > ch - margin) {
-                dy = (ch - margin) - minY;
+            if (b.y + b.height < margin) {
+                dy = margin - (b.y + b.height);
+            } else if (b.y > ch - margin) {
+                dy = (ch - margin) - b.y;
             }
 
             if (dx !== 0 || dy !== 0) {
-                shape.x += dx;
-                shape.y += dy;
-                if (shape.x2 !== undefined) shape.x2 += dx;
-                if (shape.y2 !== undefined) shape.y2 += dy;
-                // Freehand: offset all points
-                if (shape.type === 'freehand' && shape.points) {
-                    shape.points.forEach(p => { p.x += dx; p.y += dy; });
-                }
+                moveShape(shape, dx, dy);
             }
         }
 
@@ -6036,16 +6043,26 @@
                 if (!b) return null;
                 return { x: b.minX, y: b.minY, width: b.maxX - b.minX, height: b.maxY - b.minY };
             }
-            const minX = Math.min(shape.x, shape.x2);
-            const minY = Math.min(shape.y, shape.y2);
-            const w = Math.abs(shape.x2 - shape.x);
-            const h = Math.abs(shape.y2 - shape.y);
-            return {
-                x: minX,
-                y: minY,
-                width: w,
-                height: h
-            };
+            const x1 = Math.min(shape.x, shape.x2);
+            const y1 = Math.min(shape.y, shape.y2);
+            const x2 = Math.max(shape.x, shape.x2);
+            const y2 = Math.max(shape.y, shape.y2);
+            // Account for rotation: compute axis-aligned bbox of the rotated corners.
+            if (shape.rotation && shape.type !== 'line' && shape.type !== 'arrow') {
+                const cx = (x1 + x2) / 2;
+                const cy = (y1 + y2) / 2;
+                const corners = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+                let rMinX = Infinity, rMinY = Infinity, rMaxX = -Infinity, rMaxY = -Infinity;
+                corners.forEach(([px, py]) => {
+                    const r = getRotatedPoint(px, py, cx, cy, shape.rotation);
+                    if (r.x < rMinX) rMinX = r.x;
+                    if (r.y < rMinY) rMinY = r.y;
+                    if (r.x > rMaxX) rMaxX = r.x;
+                    if (r.y > rMaxY) rMaxY = r.y;
+                });
+                return { x: rMinX, y: rMinY, width: rMaxX - rMinX, height: rMaxY - rMinY };
+            }
+            return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
         }
 
         // セグメントと図形の衝突判定
@@ -7103,6 +7120,7 @@
                 } else if (!foundId && state.editingTool === 'marquee') {
                     state.isMarqueeSelecting = true;
                     state.isDragging = false;
+                    canvas.setPointerCapture(e.pointerId);
                 } else {
                     state.isDragging = false;
                 }
@@ -7198,6 +7216,16 @@
                 // pushHistory called here BEFORE shape creation to save state without new shape
                 // This allows undo to remove the shape entirely
             }
+        });
+
+        // Pointer capture: when marquee is active and pointer is captured,
+        // pointermove fires on canvas even when mouse is outside.
+        canvas.addEventListener('pointermove', (e) => {
+            if (!state.isMarqueeSelecting) return;
+            const pos = getMousePos(e);
+            state.dragCurrentX = pos.x;
+            state.dragCurrentY = pos.y;
+            redrawCanvas();
         });
 
         // Canvas mousemove for hover effects, cursor updates, and dragging
@@ -8071,13 +8099,19 @@
 
         // Document-level mousemove for dragging outside canvas
         document.addEventListener('mousemove', (e) => {
-            if (!state.isDragging) return;
+            if (!state.isDragging && !state.isMarqueeSelecting) return;
             if (modal.classList.contains('hidden')) return;
             if (e.target === canvas) return; // Canvas handler will process
 
             const pos = getMousePos(e);
             state.dragCurrentX = pos.x;
             state.dragCurrentY = pos.y;
+
+            // 矩形選択中にキャンバス外へ出た場合も座標を追跡
+            if (state.isMarqueeSelecting) {
+                redrawCanvas();
+                return;
+            }
 
             if (state.editingTool !== 'select' && state.editingTool !== 'marquee') {
                 // Drawing mode - update shape being drawn
@@ -8196,6 +8230,7 @@
             // 矩形選択の完了
             if (state.isMarqueeSelecting) {
                 state.isMarqueeSelecting = false;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
                 var sx = Math.min(state.dragStartX, state.dragCurrentX);
                 var sy = Math.min(state.dragStartY, state.dragCurrentY);
                 var ex = Math.max(state.dragStartX, state.dragCurrentX);
@@ -8207,7 +8242,8 @@
                     for (var i = 0; i < _container.length; i++) {
                         var b = getShapeBounds(_container[i]);
                         if (!b) continue;
-                        if (b.x >= sx && b.x + b.width <= ex && b.y >= sy && b.y + b.height <= ey) {
+                        // 交差判定: 図形の一部でも矩形選択と重なれば選択
+                        if (b.x + b.width >= sx && b.x <= ex && b.y + b.height >= sy && b.y <= ey) {
                             newIds.push(_container[i].id);
                         }
                     }
@@ -8503,6 +8539,7 @@
                             }
                         };
                         getSelectedNodes().forEach(moveTreePivot);
+                        getSelectedNodes().forEach(node => clampShapeToCanvas(node, 1));
                         redrawCanvas();
                     }
                 }
@@ -8894,6 +8931,46 @@
         }
         shapeWidthInput.addEventListener('change', () => { shapeWidthInput.value = resizeShapeByValue('width', shapeWidthInput.value); });
         shapeHeightInput.addEventListener('change', () => { shapeHeightInput.value = resizeShapeByValue('height', shapeHeightInput.value); });
+
+        // Position input handlers
+        shapeXInput.addEventListener('change', () => {
+            const val = parseInt(shapeXInput.value);
+            if (isNaN(val)) return;
+            const s = getPrimarySelectedNode();
+            if (!s) return;
+            const b = getShapeBounds(s);
+            if (!b) return;
+            pushHistory();
+            moveShape(s, val - b.x, 0);
+            clampShapeToCanvas(s, 1);
+            syncUIToSelection();
+            redrawCanvas();
+        });
+        shapeYInput.addEventListener('change', () => {
+            const val = parseInt(shapeYInput.value);
+            if (isNaN(val)) return;
+            const s = getPrimarySelectedNode();
+            if (!s) return;
+            const b = getShapeBounds(s);
+            if (!b) return;
+            pushHistory();
+            moveShape(s, 0, val - b.y);
+            clampShapeToCanvas(s, 1);
+            syncUIToSelection();
+            redrawCanvas();
+        });
+
+        // Angle input handler
+        shapeAngleInput.addEventListener('change', () => {
+            const val = parseInt(shapeAngleInput.value);
+            if (isNaN(val)) return;
+            const s = getPrimarySelectedNode();
+            if (!s) return;
+            pushHistory();
+            s.rotation = val * Math.PI / 180;
+            shapeAngleInput.value = val;
+            redrawCanvas();
+        });
 
         // Paste Image
         editor.addEventListener('paste', (e) => {
