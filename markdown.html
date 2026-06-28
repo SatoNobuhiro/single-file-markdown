@@ -1504,10 +1504,13 @@
             background-color: var(--surface-color);
             border-bottom: 1px solid var(--border-color);
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 0.4rem;
             align-items: center;
+            overflow-x: auto;
+            overflow-y: hidden;
         }
+        .editor-toolbar > * { flex-shrink: 0; }
 
         .tool-group {
             display: flex;
@@ -3997,6 +4000,7 @@
                             picker.value = state.settings[type + 'Color'];
                         }
 
+                        positionPopupBelow(popup, caretBtn);
                         popup.classList.add('show');
                     }
                     e.stopPropagation();
@@ -4005,8 +4009,25 @@
         }
 
         function closeAllPopups() {
-            document.querySelectorAll('.color-popup').forEach(p => p.classList.remove('show'));
-            document.querySelectorAll('.arrow-mode-popup').forEach(p => p.classList.remove('show'));
+            const reset = (p) => {
+                p.classList.remove('show');
+                // Reset inline fixed positioning so the popup returns to its absolute layout.
+                p.style.position = '';
+                p.style.left = '';
+                p.style.top = '';
+            };
+            document.querySelectorAll('.color-popup').forEach(reset);
+            document.querySelectorAll('.arrow-mode-popup').forEach(reset);
+        }
+
+        // Position a popup as `position: fixed` directly below its anchor (a button or
+        // caret element). Needed because the toolbar uses overflow-x: auto which clips
+        // popups that try to escape with the default position: absolute.
+        function positionPopupBelow(popup, anchor) {
+            const r = anchor.getBoundingClientRect();
+            popup.style.position = 'fixed';
+            popup.style.left = r.left + 'px';
+            popup.style.top = (r.bottom + 2) + 'px';
         }
 
         window.addEventListener('click', closeAllPopups);
@@ -4017,13 +4038,16 @@
             const popup = document.getElementById(popupId);
             caret.addEventListener('click', (e) => {
                 e.stopPropagation();
+                const wasShown = popup.classList.contains('show');
                 closeAllPopups();
+                if (wasShown) return;
                 // Update active state
                 const mode = state.settings.arrowMode;
                 popup.querySelectorAll('.arrow-mode-option').forEach(opt => {
                     opt.classList.toggle('active', opt.dataset.mode === mode);
                 });
-                popup.classList.toggle('show');
+                positionPopupBelow(popup, caret);
+                popup.classList.add('show');
             });
             popup.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -8867,7 +8891,10 @@
             e.stopPropagation();
             const wasOpen = strokeDashPopup.classList.contains('show');
             closeAllPopups();
-            if (!wasOpen) strokeDashPopup.classList.add('show');
+            if (!wasOpen) {
+                positionPopupBelow(strokeDashPopup, strokeDashCaret);
+                strokeDashPopup.classList.add('show');
+            }
         };
         strokeDashMainBtn.addEventListener('click', openStrokeDashPopup);
         strokeDashCaret.addEventListener('click', openStrokeDashPopup);
@@ -10371,8 +10398,9 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
         }
 
         function parseTrailer(buf, xrefOffset) {
-            // Find 'trailer' after xref table
-            const text = new TextDecoder('latin1').decode(buf.subarray(xrefOffset, Math.min(xrefOffset + 50000, buf.length)));
+            // Find 'trailer' after xref table. Read to end-of-file because large PDFs
+            // can have xref tables exceeding any fixed window (each entry is 20 bytes).
+            const text = new TextDecoder('latin1').decode(buf.subarray(xrefOffset, buf.length));
             const trailerIdx = text.indexOf('trailer');
             if (trailerIdx === -1) return null;
             const dictStart = text.indexOf('<<', trailerIdx);
@@ -10417,7 +10445,8 @@ img{max-width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);bord
         }
 
         function findObjectOffset(buf, objNum, xrefOffset) {
-            const text = new TextDecoder('latin1').decode(buf.subarray(xrefOffset, Math.min(xrefOffset + 50000, buf.length)));
+            // Read to EOF: xref tables can be very large (20 bytes per entry).
+            const text = new TextDecoder('latin1').decode(buf.subarray(xrefOffset, buf.length));
             // Parse xref table entries
             const lines = text.split(/\r?\n/);
             let currentStart = 0;
